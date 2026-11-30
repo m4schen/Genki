@@ -17,6 +17,12 @@ nonisolated enum ZipDeflate {
         try process(input, operation: COMPRESSION_STREAM_DECODE, maxOutputSize: maxOutputSize)
     }
 
+    private static func streamError(for operation: compression_stream_operation) -> ZipArchiveError {
+        operation == COMPRESSION_STREAM_ENCODE
+            ? .compressionFailed
+            : .decompressionFailed
+    }
+
     private static func process(
         _ input: Data,
         operation: compression_stream_operation,
@@ -33,42 +39,45 @@ nonisolated enum ZipDeflate {
         )
         let initStatus = compression_stream_init(&stream, operation, COMPRESSION_ZLIB)
         guard initStatus == COMPRESSION_STATUS_OK else {
-            throw operation == COMPRESSION_STREAM_ENCODE
-                ? ZipArchiveError.compressionFailed
-                : ZipArchiveError.decompressionFailed
+            throw streamError(for: operation)
         }
         defer { compression_stream_destroy(&stream) }
 
         return try input.withUnsafeBytes { rawBuffer -> Data in
             stream.src_ptr = rawBuffer.bindMemory(to: UInt8.self).baseAddress ?? UnsafePointer(dummy)
             stream.src_size = input.count
+            return try drainStream(&stream, operation: operation, maxOutputSize: maxOutputSize)
+        }
+    }
 
-            let chunkSize = 64 * 1024
-            let dstBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: chunkSize)
-            defer { dstBuffer.deallocate() }
+    private static func drainStream(
+        _ stream: inout compression_stream,
+        operation: compression_stream_operation,
+        maxOutputSize: Int
+    ) throws -> Data {
+        let chunkSize = 64 * 1024
+        let dstBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: chunkSize)
+        defer { dstBuffer.deallocate() }
 
-            var output = Data()
-            let flags = Int32(COMPRESSION_STREAM_FINALIZE.rawValue)
+        var output = Data()
+        let flags = Int32(COMPRESSION_STREAM_FINALIZE.rawValue)
 
-            while true {
-                stream.dst_ptr = dstBuffer
-                stream.dst_size = chunkSize
-                let status = compression_stream_process(&stream, flags)
-                let produced = chunkSize - stream.dst_size
-                if produced > 0 {
-                    if output.count + produced > maxOutputSize {
-                        throw ZipArchiveError.sizeLimitExceeded("deflate")
-                    }
-                    output.append(dstBuffer, count: produced)
+        while true {
+            stream.dst_ptr = dstBuffer
+            stream.dst_size = chunkSize
+            let status = compression_stream_process(&stream, flags)
+            let produced = chunkSize - stream.dst_size
+            if produced > 0 {
+                if output.count + produced > maxOutputSize {
+                    throw ZipArchiveError.sizeLimitExceeded("deflate")
                 }
-                if status == COMPRESSION_STATUS_END {
-                    return output
-                }
-                if status != COMPRESSION_STATUS_OK {
-                    throw operation == COMPRESSION_STREAM_ENCODE
-                        ? ZipArchiveError.compressionFailed
-                        : ZipArchiveError.decompressionFailed
-                }
+                output.append(dstBuffer, count: produced)
+            }
+            if status == COMPRESSION_STATUS_END {
+                return output
+            }
+            if status != COMPRESSION_STATUS_OK {
+                throw streamError(for: operation)
             }
         }
     }
