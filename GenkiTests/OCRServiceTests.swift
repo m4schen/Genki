@@ -14,7 +14,8 @@ struct OCRServiceTests {
 
         #expect(text.contains("眼科"))
         #expect(text.contains("轻度近视"))
-        #expect(text.contains("下一页"))
+        #expect(text.contains(OCRService.pageSeparator))
+        #expect(OCRService.pageSeparator == "\n\n---\n\n")
     }
 
     @Test("No images is an error, not an empty result")

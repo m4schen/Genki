@@ -25,27 +25,27 @@ struct RecordBasicsSection: View {
 
     var body: some View {
         Section {
-            Picker("记录类型", selection: $draft.field(\.category)) {
+            Picker("Record Type", selection: $draft.field(\.category)) {
                 ForEach(HealthRecordCategory.allCases) { value in
                     Text(value.title).tag(value)
                 }
             }
             .pickerStyle(.segmented)
 
-            DatePicker("日期", selection: $draft.field(\.occurredAt), displayedComponents: .date)
+            DatePicker("Date", selection: $draft.field(\.occurredAt), displayedComponents: .date)
 
-            TextField("医院或体检机构", text: $draft.field(\.hospitalName))
+            TextField("Hospital or Clinic", text: $draft.field(\.hospitalName))
                 .textContentType(.organizationName)
                 .submitLabel(.next)
                 .focused(focusedField, equals: .hospital)
                 .onSubmit { focusedField.wrappedValue = .department }
 
-            TextField("科室（可选）", text: $draft.field(\.department))
+            TextField("Department (Optional)", text: $draft.field(\.department))
                 .submitLabel(.next)
                 .focused(focusedField, equals: .department)
                 .onSubmit { focusedField.wrappedValue = .conclusion }
         } header: {
-            Text("基本信息")
+            Text("Basic Information")
         }
     }
 }
@@ -59,16 +59,16 @@ struct RecordConclusionSection: View {
     var body: some View {
         Section {
             TextField(
-                "例如：未见明显异常、轻度近视、建议复查",
+                "e.g., No remarkable findings, mild myopia, follow-up advised",
                 text: $draft.field(\.diagnosisOrConclusion),
                 axis: .vertical
             )
             .lineLimit(3...6)
             .focused(focusedField, equals: .conclusion)
         } header: {
-            Text("诊断或结论")
+            Text("Diagnosis or Conclusion")
         } footer: {
-            Text("体检和检查没有疾病诊断时，直接记录报告结论。")
+            Text("For checkups or tests without a diagnosis, record the report's conclusion.")
         }
     }
 }
@@ -82,34 +82,34 @@ struct RecordMoreSection: View {
 
     var body: some View {
         Section {
-            DisclosureGroup("更多信息", isExpanded: $isExpanded) {
-                TextField("就诊原因或主要症状", text: $draft.field(\.visitReason), axis: .vertical)
+            DisclosureGroup("More Information", isExpanded: $isExpanded) {
+                TextField("Reason or Main Symptoms", text: $draft.field(\.visitReason), axis: .vertical)
                     .lineLimit(2...5)
                     .focused(focusedField, equals: .reason)
 
-                TextField("检查或检验结果", text: $draft.field(\.examinationResults), axis: .vertical)
+                TextField("Examination or Lab Results", text: $draft.field(\.examinationResults), axis: .vertical)
                     .lineLimit(2...6)
                     .focused(focusedField, equals: .results)
 
-                TextField("医生建议或后续安排", text: $draft.field(\.doctorAdvice), axis: .vertical)
+                TextField("Doctor's Advice or Next Steps", text: $draft.field(\.doctorAdvice), axis: .vertical)
                     .lineLimit(2...5)
                     .focused(focusedField, equals: .advice)
 
-                TextField("处方或用药", text: $draft.field(\.medications), axis: .vertical)
+                TextField("Prescriptions or Medications", text: $draft.field(\.medications), axis: .vertical)
                     .lineLimit(2...5)
                     .focused(focusedField, equals: .medications)
 
-                TextField("医生姓名", text: $draft.field(\.doctorName))
+                TextField("Doctor's Name", text: $draft.field(\.doctorName))
                     .textContentType(.name)
                     .focused(focusedField, equals: .doctor)
 
-                TextField("门诊号、住院号或报告编号", text: $draft.field(\.medicalRecordNumber))
+                TextField("Visit, Inpatient, or Report Number", text: $draft.field(\.medicalRecordNumber))
                     .focused(focusedField, equals: .recordNumber)
 
-                Toggle("记录复查日期", isOn: hasFollowUpDate)
+                Toggle("Record Follow-Up Date", isOn: hasFollowUpDate)
                 if let followUpDate = draft.followUpDate {
                     DatePicker(
-                        "复查日期",
+                        "Follow-Up Date",
                         selection: Binding(
                             get: { followUpDate },
                             set: { draft.followUpDate = $0 }
@@ -118,7 +118,7 @@ struct RecordMoreSection: View {
                     )
                 }
 
-                TextField("个人备注", text: $draft.notes, axis: .vertical)
+                TextField("Personal Notes", text: $draft.notes, axis: .vertical)
                     .lineLimit(2...5)
                     .focused(focusedField, equals: .notes)
             }
@@ -144,13 +144,13 @@ struct RecordOCRSection: View {
 
     var body: some View {
         Section {
-            DisclosureGroup("OCR 原文", isExpanded: $isExpanded) {
+            DisclosureGroup("Raw OCR Text", isExpanded: $isExpanded) {
                 TextEditor(text: $draft.rawOCRText)
                     .frame(minHeight: 150)
                     .focused(focusedField, equals: .ocr)
             }
         } footer: {
-            Text("识别结果可能有误，请对照原始资料核对。")
+            Text("OCR results may contain errors. Please verify against the original document.")
         }
     }
 }

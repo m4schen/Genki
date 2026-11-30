@@ -2,16 +2,16 @@ import Foundation
 import SwiftData
 import UIKit
 
+/// Inserts fictional local sample records for development without touching a
+/// non-empty store. Runs only in DEBUG builds and matches the active locale
+/// (`en` or `zh-Hans`, D-030).
 @MainActor
 enum DemoDataSeeder {
-    /// Inserts local sample records for development without touching a non-empty store.
-    /// It runs at most once per `defaults`, so seeding is idempotent.
-    ///
-    /// - Returns: `true` when records were inserted, otherwise `false`.
     @discardableResult
     static func seedIfNeeded(
         in modelContext: ModelContext,
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        locale: Locale = .current
     ) throws -> Bool {
 #if DEBUG
         let defaultsKey = "didSeedHealthRecordDemoData"
@@ -27,17 +27,20 @@ enum DemoDataSeeder {
             return false
         }
 
-        let records = makeRecords()
-        records.forEach(modelContext.insert)
+        let isChinese = locale.language.languageCode?.identifier == "zh"
+        let seed = DemoRecordFixtures.makeSeed(isChinese: isChinese)
+        seed.records.forEach(modelContext.insert)
 
         addImageAsset(
             named: "DemoChestXray",
-            to: records[0],
+            displayName: seed.chestXrayTitle,
+            to: seed.records[0],
             in: modelContext
         )
         addImageAsset(
             named: "DemoFundus",
-            to: records[1],
+            displayName: seed.fundusTitle,
+            to: seed.records[1],
             in: modelContext
         )
 
@@ -50,22 +53,153 @@ enum DemoDataSeeder {
     }
 
 #if DEBUG
-    private static func makeRecords() -> [HealthRecord] {
+    private static func addImageAsset(
+        named assetName: String,
+        displayName: String,
+        to record: HealthRecord,
+        in modelContext: ModelContext
+    ) {
+        guard
+            let image = UIImage(named: assetName),
+            let imageData = image.jpegData(compressionQuality: 0.9)
+        else {
+            return
+        }
+
+        let attachment = RecordAttachment(
+            sortOrder: record.attachments.count,
+            kind: AttachmentKind.medicalImage.rawValue,
+            contentType: "public.jpeg",
+            displayName: displayName,
+            source: AttachmentSource.demo.rawValue,
+            data: imageData,
+            record: record
+        )
+        modelContext.insert(attachment)
+    }
+#endif
+}
+
+#if DEBUG
+private struct DemoSeedBundle {
+    let records: [HealthRecord]
+    let chestXrayTitle: String
+    let fundusTitle: String
+}
+
+/// Separate DEBUG-only fictional datasets for `en` and `zh-Hans` so demo prose
+/// never pollutes `Localizable.xcstrings` (D-030).
+@MainActor
+private enum DemoRecordFixtures {
+    static func makeSeed(isChinese: Bool) -> DemoSeedBundle {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
+        let checkupDate = calendar.date(byAdding: .day, value: -18, to: today) ?? today
+        let eyeDate = calendar.date(byAdding: .day, value: -46, to: today) ?? today
+        let followUp = calendar.date(byAdding: .month, value: 12, to: today)
+        let visitDate = calendar.date(byAdding: .day, value: -72, to: today) ?? today
 
-        return [
-            makeCheckupRecord(occurredAt: calendar.date(byAdding: .day, value: -18, to: today) ?? today),
-            makeEyeTestRecord(
-                occurredAt: calendar.date(byAdding: .day, value: -46, to: today) ?? today,
-                followUpDate: calendar.date(byAdding: .month, value: 12, to: today)
-            ),
-            makeVisitRecord(occurredAt: calendar.date(byAdding: .day, value: -72, to: today) ?? today),
-        ]
+        if isChinese {
+            return DemoSeedBundle(
+                records: [
+                    chineseCheckup(occurredAt: checkupDate),
+                    chineseEyeTest(occurredAt: eyeDate, followUpDate: followUp),
+                    chineseVisit(occurredAt: visitDate),
+                ],
+                chestXrayTitle: "胸部 X 线（演示）",
+                fundusTitle: "眼底照相（演示）"
+            )
+        }
+
+        return DemoSeedBundle(
+            records: [
+                englishCheckup(occurredAt: checkupDate),
+                englishEyeTest(occurredAt: eyeDate, followUpDate: followUp),
+                englishVisit(occurredAt: visitDate),
+            ],
+            chestXrayTitle: "Chest X-Ray (Demo)",
+            fundusTitle: "Fundus Photo (Demo)"
+        )
     }
 
-    /// Annual checkup with a chest X-ray (the image is attached in `seedIfNeeded`).
-    private static func makeCheckupRecord(occurredAt: Date) -> HealthRecord {
+    private static func englishCheckup(occurredAt: Date) -> HealthRecord {
+        HealthRecord(
+            sourceLanguageCode: "en-US",
+            isDemo: true,
+            occurredAt: occurredAt,
+            hospitalName: "Harborview General Hospital",
+            department: "Health Screening Center",
+            doctorName: "Dr. Taylor",
+            category: HealthRecordCategory.checkup.rawValue,
+            medicalRecordNumber: "DEMO-2026-001",
+            visitReason: "Annual health checkup",
+            diagnosisOrConclusion: "Overall checkup showed no remarkable findings. Routine annual follow-up advised.",
+            examinationResults: """
+            Chest X-ray: Clear lung markings bilaterally; no active pulmonary lesion noted.
+            CBC & metabolic panel: Key values within laboratory reference ranges.
+            """,
+            doctorAdvice: "Maintain balanced nutrition and regular exercise; schedule next annual checkup.",
+            notes: "Demo record: try searching \"Harborview\", \"checkup\", \"X-ray\", or \"lung\".",
+            rawOCRText: """
+            Harborview General Hospital — Annual Health Checkup Report
+            Exams: Chest X-ray, CBC, Liver & Kidney Panel
+            Conclusion: Chest X-ray unremarkable
+            """
+        )
+    }
+
+    private static func englishEyeTest(occurredAt: Date, followUpDate: Date?) -> HealthRecord {
+        HealthRecord(
+            sourceLanguageCode: "en-US",
+            isDemo: true,
+            occurredAt: occurredAt,
+            hospitalName: "ClearSight Eye Clinic",
+            department: "Ophthalmology",
+            doctorName: "Dr. Patel",
+            category: HealthRecordCategory.test.rawValue,
+            medicalRecordNumber: "DEMO-EYE-002",
+            visitReason: "Mild eye strain when focusing on distant objects; vision and fundus exam.",
+            diagnosisOrConclusion: "Mild bilateral myopia; fundus unremarkable.",
+            examinationResults: """
+            Visual acuity: Right eye 0.8, Left eye 0.8.
+            Fundus photography: Sharp optic disc margins; macula unremarkable.
+            """,
+            doctorAdvice: "Take regular visual breaks; return promptly if visual distortion or floaters appear.",
+            followUpDate: followUpDate,
+            notes: "Demo record: try searching \"Ophthalmology\", \"fundus\", \"myopia\", or \"ClearSight\".",
+            rawOCRText: """
+            ClearSight Eye Clinic — Ophthalmology Exam Report
+            Items: Visual Acuity, IOP, Fundus Photography
+            Impression: Mild bilateral myopia; fundus unremarkable
+            """
+        )
+    }
+
+    private static func englishVisit(occurredAt: Date) -> HealthRecord {
+        HealthRecord(
+            sourceLanguageCode: "en-US",
+            isDemo: true,
+            occurredAt: occurredAt,
+            hospitalName: "Riverside Medical Center",
+            department: "Internal Medicine",
+            doctorName: "Dr. Morgan",
+            category: HealthRecordCategory.visit.rawValue,
+            medicalRecordNumber: "DEMO-OPD-003",
+            visitReason: "Sore throat and nasal congestion for two days, no significant fever.",
+            diagnosisOrConclusion: "Acute upper respiratory tract infection.",
+            examinationResults: "Mild pharyngeal erythema; lungs clear to auscultation.",
+            medications: "Acetaminophen tablets (as directed if needed).",
+            doctorAdvice: "Stay hydrated and rest; return for re-evaluation if high fever persists or symptoms worsen.",
+            notes: "Demo record: try searching \"Riverside\", \"respiratory\", \"throat\", or \"Acetaminophen\".",
+            rawOCRText: """
+            Riverside Medical Center — Outpatient Visit Note
+            Chief Complaint: Sore throat and nasal congestion for 2 days
+            Diagnosis: Acute upper respiratory tract infection
+            """
+        )
+    }
+
+    private static func chineseCheckup(occurredAt: Date) -> HealthRecord {
         HealthRecord(
             sourceLanguageCode: "zh-Hans",
             isDemo: true,
@@ -91,8 +225,7 @@ enum DemoDataSeeder {
         )
     }
 
-    /// Eye test with a fundus photo and a follow-up date.
-    private static func makeEyeTestRecord(occurredAt: Date, followUpDate: Date?) -> HealthRecord {
+    private static func chineseEyeTest(occurredAt: Date, followUpDate: Date?) -> HealthRecord {
         HealthRecord(
             sourceLanguageCode: "zh-Hans",
             isDemo: true,
@@ -119,8 +252,7 @@ enum DemoDataSeeder {
         )
     }
 
-    /// Outpatient visit with a prescription.
-    private static func makeVisitRecord(occurredAt: Date) -> HealthRecord {
+    private static func chineseVisit(occurredAt: Date) -> HealthRecord {
         HealthRecord(
             sourceLanguageCode: "zh-Hans",
             isDemo: true,
@@ -143,29 +275,5 @@ enum DemoDataSeeder {
             """
         )
     }
-
-    private static func addImageAsset(
-        named assetName: String,
-        to record: HealthRecord,
-        in modelContext: ModelContext
-    ) {
-        guard
-            let image = UIImage(named: assetName),
-            let imageData = image.jpegData(compressionQuality: 0.9)
-        else {
-            return
-        }
-
-        let attachment = RecordAttachment(
-            sortOrder: record.attachments.count,
-            kind: AttachmentKind.medicalImage.rawValue,
-            contentType: "public.jpeg",
-            displayName: assetName == "DemoFundus" ? "眼底照相（演示）" : "胸部 X 线（演示）",
-            source: AttachmentSource.demo.rawValue,
-            data: imageData,
-            record: record
-        )
-        modelContext.insert(attachment)
-    }
-#endif
 }
+#endif

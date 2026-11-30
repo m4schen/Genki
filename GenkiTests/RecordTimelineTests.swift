@@ -49,13 +49,13 @@ struct RecordTimelineTests {
         #expect(found.map(\.recordID) == records.map(\.recordID))
     }
 
-    @Test("The category name is searchable")
+    @Test("The localized category name is searchable")
     func searchesCategoryTitle() throws {
         let container = try TestStore.makeContainer()
         let checkup = HealthRecord(category: HealthRecordCategory.checkup.rawValue)
         container.mainContext.insert(checkup)
 
-        #expect(RecordTimeline.filter([checkup], matching: "体检").count == 1)
+        #expect(RecordTimeline.filter([checkup], matching: checkup.categoryTitle).count == 1)
     }
 
     // MARK: Month sections

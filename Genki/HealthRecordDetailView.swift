@@ -54,33 +54,33 @@ struct HealthRecordDetailView: View {
                     }
                     .scrollIndicators(.hidden)
                 } header: {
-                    Text("资料与影像")
+                    Text("Documents & Images")
                 }
             }
 
             if hasRecordDetails {
-                Section("记录详情") {
-                    DetailBlock(title: "原因 / 主要症状", value: record.visitReason)
+                Section("Record Details") {
+                    DetailBlock(title: "Reason or Main Symptoms", value: record.visitReason)
                     DetailBlock(
-                        title: "检查 / 检验结果",
+                        title: "Examination or Lab Results",
                         value: record.examinationResults
                     )
                     DetailBlock(
-                        title: "医生建议 / 后续安排",
+                        title: "Doctor's Advice or Next Steps",
                         value: record.doctorAdvice
                     )
-                    DetailBlock(title: "处方 / 用药", value: record.medications)
-                    DetailBlock(title: "个人备注", value: record.notes)
+                    DetailBlock(title: "Prescriptions or Medications", value: record.medications)
+                    DetailBlock(title: "Personal Notes", value: record.notes)
                 }
             }
 
             if hasInstitutionDetails {
-                Section("更多信息") {
-                    DetailRow(title: "科室", value: record.department)
-                    DetailRow(title: "医生", value: record.doctorName)
-                    DetailRow(title: "院方记录号", value: record.medicalRecordNumber)
+                Section("More Information") {
+                    DetailRow(title: "Department", value: record.department)
+                    DetailRow(title: "Doctor", value: record.doctorName)
+                    DetailRow(title: "Record Number", value: record.medicalRecordNumber)
                     if let followUpDate = record.followUpDate {
-                        LabeledContent("复查日期") {
+                        LabeledContent("Follow-Up Date") {
                             Text(
                                 followUpDate,
                                 format: .dateTime.year().month().day()
@@ -92,7 +92,7 @@ struct HealthRecordDetailView: View {
 
             if !record.rawOCRText.isEmpty {
                 Section {
-                    DisclosureGroup("OCR 原文", isExpanded: $isOCRExpanded) {
+                    DisclosureGroup("Raw OCR Text", isExpanded: $isOCRExpanded) {
                         Text(record.rawOCRText)
                             .font(.callout)
                             .foregroundStyle(.secondary)
@@ -123,13 +123,14 @@ private struct RecordSummaryHeader: View {
                     .frame(width: 42, height: 42)
                     .background(record.categoryValue.tint.opacity(0.12))
                     .clipShape(Circle())
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 7) {
                         Text(record.categoryTitle)
                             .font(.headline)
                         if record.isDemo {
-                            Text("演示")
+                            Text("Demo")
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(.orange)
                                 .padding(.horizontal, 6)
@@ -147,7 +148,7 @@ private struct RecordSummaryHeader: View {
 
             Text(
                 record.hospitalName.isEmpty
-                    ? String(localized: "未填写医院 / 机构")
+                    ? String(localized: "Hospital or Clinic Not Set")
                     : record.hospitalName
             )
             .font(.title3.weight(.semibold))
@@ -183,15 +184,11 @@ private struct AttachmentThumbnail: View {
             .background(.quaternary)
             .clipShape(RoundedRectangle(cornerRadius: 12))
 
-            Text(
-                attachment.displayName.isEmpty
-                    ? attachment.kindTitle
-                    : attachment.displayName
-            )
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .frame(width: 150, alignment: .leading)
+            Text(attachment.resolvedDisplayName)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .frame(width: 150, alignment: .leading)
         }
     }
 }
@@ -213,21 +210,17 @@ private struct AttachmentViewer: View {
                     .background(.black)
                 } else {
                     ContentUnavailableView(
-                        "无法预览",
+                        "Unable to Preview",
                         systemImage: "doc.questionmark",
-                        description: Text("该资料类型暂不支持预览。")
+                        description: Text("This attachment format cannot be previewed yet.")
                     )
                 }
             }
-            .navigationTitle(
-                attachment.displayName.isEmpty
-                    ? attachment.kindTitle
-                    : attachment.displayName
-            )
+            .navigationTitle(attachment.resolvedDisplayName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") {
+                    Button("Done") {
                         dismiss()
                     }
                 }
@@ -237,18 +230,22 @@ private struct AttachmentViewer: View {
 }
 
 private struct DetailRow: View {
-    let title: String
+    let title: LocalizedStringResource
     let value: String
 
     var body: some View {
         if !value.isEmpty {
-            LabeledContent(title, value: value)
+            LabeledContent {
+                Text(value)
+            } label: {
+                Text(title)
+            }
         }
     }
 }
 
 private struct DetailBlock: View {
-    let title: String
+    let title: LocalizedStringResource
     let value: String
 
     var body: some View {

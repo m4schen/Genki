@@ -4,9 +4,9 @@ import UniformTypeIdentifiers
 
 // MARK: - Field origin
 
-/// Where a form value came from (ARCHITECTURE.md §4). OCR may write only to a
-/// field that still holds its default value, so it can never overwrite what
-/// the patient chose (non-negotiable 6).
+/// Where a form value came from (docs/en/ARCHITECTURE.md §4). OCR may write
+/// only to a field that still holds its default value, so it can never
+/// overwrite what the patient chose (non-negotiable 6).
 nonisolated enum FieldOrigin: Equatable, Sendable {
     case defaultValue
     case suggestedByOCR
@@ -121,13 +121,15 @@ struct RecordDraft {
 
     // MARK: Attachments
 
+    /// Keeps `displayName` empty so default titles render dynamically in the
+    /// active UI language instead of baking translated strings into SwiftData (D-029).
     mutating func addScannedPage(_ data: Data) {
         attachments.append(
             AttachmentDraft(
                 data: data,
                 kind: .document,
                 contentType: UTType.jpeg.identifier,
-                displayName: String(localized: "扫描页 \(attachments.count + 1)"),
+                displayName: "",
                 source: .scanner
             )
         )
@@ -139,7 +141,7 @@ struct RecordDraft {
                 data: data,
                 kind: .medicalImage,
                 contentType: contentType,
-                displayName: String(localized: "影像 \(attachments.count + 1)"),
+                displayName: "",
                 source: .photoLibrary
             )
         )
@@ -147,6 +149,15 @@ struct RecordDraft {
 
     mutating func removeAttachment(id: AttachmentDraft.ID) {
         attachments.removeAll { $0.id == id }
+    }
+
+    func displayName(for attachment: AttachmentDraft) -> String {
+        let custom = attachment.displayName.trimmed
+        if !custom.isEmpty {
+            return custom
+        }
+        let index = attachments.firstIndex { $0.id == attachment.id } ?? 0
+        return attachment.kind.defaultDisplayName(at: index)
     }
 
     // MARK: Saving

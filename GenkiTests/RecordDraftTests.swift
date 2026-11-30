@@ -101,7 +101,7 @@ struct RecordDraftTests {
         #expect(draft.diagnosisOrConclusion.value == "双眼轻度近视")
     }
 
-    @Test("Attachments are numbered in the order they were added")
+    @Test("Attachments keep default display names empty and resolve dynamically by order")
     func numbersAttachments() {
         var draft = RecordDraft()
 
@@ -109,7 +109,14 @@ struct RecordDraftTests {
         draft.addScannedPage(Data([2]))
         draft.addImportedImage(Data([3]), contentType: "public.png")
 
-        #expect(draft.attachments.map(\.displayName) == ["扫描页 1", "扫描页 2", "影像 3"])
+        #expect(draft.attachments.map(\.displayName) == ["", "", ""])
+        #expect(
+            draft.attachments.map { draft.displayName(for: $0) } == [
+                AttachmentKind.document.defaultDisplayName(at: 0),
+                AttachmentKind.document.defaultDisplayName(at: 1),
+                AttachmentKind.medicalImage.defaultDisplayName(at: 2),
+            ]
+        )
         #expect(draft.attachments.map(\.kind) == [.document, .document, .medicalImage])
         #expect(draft.attachments.map(\.source) == [.scanner, .scanner, .photoLibrary])
     }
