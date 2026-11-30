@@ -24,9 +24,25 @@ __pycache__/
 *.py[cod]
 .venv/
 
-# Local configuration and signing material
+# Local configuration, databases, and signing material
 .env
 .env.*
 *.mobileprovision
 *.p12
+*.pfx
 *.cer
+*.der
+*.key
+*.p8
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.store
+*.store-wal
+*.store-shm
+*.db
+*.db-wal
+*.db-shm

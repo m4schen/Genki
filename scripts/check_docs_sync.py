@@ -6,8 +6,8 @@ Checks:
 2. `docs/en/` and `docs/zh-CN/` have an exact 1:1 set of Markdown files.
 3. No legacy single-language copies remain at the root of `docs/`.
 4. Every mirrored pair has matching H2 section counts, Mermaid block counts,
-   cross-language links, and valid relative Markdown links.
-5. Domain ID sets match across mirrors:
+   actual resolved cross-language Markdown links, and valid relative links.
+5. Domain ID sets match across mirrors (safe next to CJK characters):
    - DECISIONS.md: `## D-xxx` headings
    - USE_CASES.md: `UCx` identifiers
    - FEATURE_MAP.md: `Fx.y` identifiers
@@ -60,16 +60,18 @@ def mermaid_count(text: str) -> int:
 def extract_ids(filename: str, text: str) -> tuple[str, set[str]] | None:
     clean = strip_code_blocks(text)
     if filename == "DECISIONS.md":
-        return ("decision IDs", set(re.findall(r"^## (D-\d{3})\b", clean, re.MULTILINE)))
+        return ("decision IDs", set(re.findall(r"^## (D-\d{3})(?![0-9])", clean, re.MULTILINE)))
     if filename == "USE_CASES.md":
-        return ("use-case IDs", set(re.findall(r"\b(UC\d+)\b", clean)))
+        return ("use-case IDs", set(re.findall(r"(?<![A-Za-z0-9_])(UC\d+)(?![A-Za-z0-9_])", clean)))
     if filename == "FEATURE_MAP.md":
-        return ("feature IDs", set(re.findall(r"\b(F\d+\.\d+)\b", clean)))
+        return ("feature IDs", set(re.findall(r"(?<![A-Za-z0-9_])(F\d+\.\d+)(?![A-Za-z0-9_])", clean)))
     return None
 
 
-def check_links(path: Path, text: str, errors: list[str]) -> None:
+def resolved_local_links(path: Path, text: str, errors: list[str]) -> set[Path]:
+    """Validate relative links and return all resolved local link targets."""
     clean = strip_code_blocks(text)
+    targets: set[Path] = set()
     for match in MARKDOWN_LINK.finditer(clean):
         target = match.group(1).strip()
         if not target or target.startswith(("http://", "https://", "mailto:", "#")):
@@ -81,6 +83,9 @@ def check_links(path: Path, text: str, errors: list[str]) -> None:
         if not resolved.exists():
             rel = path.relative_to(ROOT)
             errors.append(f"{rel}: broken relative link `{target}`")
+        else:
+            targets.add(resolved)
+    return targets
 
 
 def collect_pairs(errors: list[str]) -> list[tuple[Path, Path]]:
@@ -132,10 +137,13 @@ def check_pair(en_path: Path, zh_path: Path, errors: list[str]) -> None:
     if not zh_text.strip():
         errors.append(f"{zh_rel}: file is empty")
 
-    if zh_path.name not in en_text:
-        errors.append(f"{en_rel}: missing cross-link to `{zh_path.name}`")
-    if en_path.name not in zh_text:
-        errors.append(f"{zh_rel}: missing cross-link to `{en_path.name}`")
+    en_targets = resolved_local_links(en_path, en_text, errors)
+    zh_targets = resolved_local_links(zh_path, zh_text, errors)
+
+    if zh_path.resolve() not in en_targets:
+        errors.append(f"{en_rel}: missing Markdown cross-link resolving to `{zh_rel}`")
+    if en_path.resolve() not in zh_targets:
+        errors.append(f"{zh_rel}: missing Markdown cross-link resolving to `{en_rel}`")
 
     en_h2, zh_h2 = h2_count(en_text), h2_count(zh_text)
     if en_h2 != zh_h2:
@@ -154,9 +162,6 @@ def check_pair(en_path: Path, zh_path: Path, errors: list[str]) -> None:
         errors.append(
             f"{en_rel} vs {zh_rel}: {label} mismatch (only in EN: {only_en}, only in ZH: {only_zh})"
         )
-
-    check_links(en_path, en_text, errors)
-    check_links(zh_path, zh_text, errors)
 
 
 def check_diff_sync(base_ref: str, pairs: list[tuple[Path, Path]], errors: list[str]) -> None:
@@ -197,7 +202,7 @@ def main() -> int:
 
     docs_hub = ROOT / "docs" / "README.md"
     if docs_hub.exists():
-        check_links(docs_hub, docs_hub.read_text(encoding="utf-8"), errors)
+        resolved_local_links(docs_hub, docs_hub.read_text(encoding="utf-8"), errors)
     else:
         errors.append("Missing docs/README.md hub")
 

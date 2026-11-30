@@ -1,8 +1,8 @@
 #!/bin/bash
 # Unified local verification entry point for Genki (AGENTS.md -> Commands, D-035).
 #
-#   scripts/verify.sh                       run static gates, lint, build+test, and CRAP
-#   scripts/verify.sh --fast                run static gates and SwiftLint only
+#   scripts/verify.sh                       run gate tests, static gates, lint, build+test, and CRAP
+#   scripts/verify.sh --fast                run gate tests, static gates, and SwiftLint only
 #   scripts/verify.sh --diff-base main      also check bilingual PR diff sync against <ref>
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -35,20 +35,28 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-echo "==> [1/4] Privacy, network, and file guardrails"
-python3 scripts/check_guardrails.py
-
-echo "==> [2/4] Bilingual docs sync"
-if [ -n "$DIFF_BASE" ]; then
-  python3 scripts/check_docs_sync.py --diff-base "$DIFF_BASE"
-else
-  python3 scripts/check_docs_sync.py
+TOTAL=7
+if [ "$FAST" -eq 1 ]; then
+  TOTAL=5
 fi
 
-echo "==> [3/4] I18N catalog and source check"
-python3 scripts/check_i18n.py
+echo "==> [1/$TOTAL] Gate script self-tests"
+python3 -B -m unittest discover -s scripts -p "test_*.py"
 
-echo "==> [4/4] SwiftLint (strict)"
+echo "==> [2/$TOTAL] Privacy, network, and file guardrails"
+python3 -B scripts/check_guardrails.py
+
+echo "==> [3/$TOTAL] Bilingual docs sync"
+if [ -n "$DIFF_BASE" ]; then
+  python3 -B scripts/check_docs_sync.py --diff-base "$DIFF_BASE"
+else
+  python3 -B scripts/check_docs_sync.py
+fi
+
+echo "==> [4/$TOTAL] I18N catalog and source check"
+python3 -B scripts/check_i18n.py
+
+echo "==> [5/$TOTAL] SwiftLint (strict)"
 swiftlint lint --strict
 
 if [ "$FAST" -eq 1 ]; then
@@ -62,11 +70,11 @@ trap 'rm -rf "$WORK"' EXIT
 
 DESTINATION="${VERIFY_DESTINATION:-}"
 if [ -z "$DESTINATION" ]; then
-  SIM_UDID="$(python3 scripts/ci_simulator.py)"
+  SIM_UDID="$(python3 -B scripts/ci_simulator.py)"
   DESTINATION="platform=iOS Simulator,id=$SIM_UDID"
 fi
 
-echo "==> [5/6] Build and test (SWIFT_TREAT_WARNINGS_AS_ERRORS=YES)"
+echo "==> [6/$TOTAL] Build and test (SWIFT_TREAT_WARNINGS_AS_ERRORS=YES)"
 xcodebuild -project Genki.xcodeproj -scheme Genki \
   -destination "$DESTINATION" \
   -enableCodeCoverage YES \
@@ -74,7 +82,7 @@ xcodebuild -project Genki.xcodeproj -scheme Genki \
   SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
   test
 
-echo "==> [6/6] CRAP gate"
+echo "==> [7/$TOTAL] CRAP gate"
 LIZARD="${LIZARD:-lizard}"
 if command -v "$LIZARD" >/dev/null 2>&1; then
   LIZARD="$LIZARD" scripts/crap.sh "$WORK/tests.xcresult"

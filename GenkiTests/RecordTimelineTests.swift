@@ -53,9 +53,12 @@ struct RecordTimelineTests {
     func searchesCategoryTitle() throws {
         let container = try TestStore.makeContainer()
         let checkup = HealthRecord(category: HealthRecordCategory.checkup.rawValue)
-        container.mainContext.insert(checkup)
+        let visit = HealthRecord(category: HealthRecordCategory.visit.rawValue)
+        [checkup, visit].forEach(container.mainContext.insert)
 
-        #expect(RecordTimeline.filter([checkup], matching: checkup.categoryTitle).count == 1)
+        #expect(!checkup.categoryTitle.trimmed.isEmpty)
+        let found = RecordTimeline.filter([checkup, visit], matching: checkup.categoryTitle)
+        #expect(found.map(\.recordID) == [checkup.recordID])
     }
 
     // MARK: Month sections

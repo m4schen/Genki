@@ -191,7 +191,7 @@ The document scanner needs a real device camera. Photo import and manual entry w
 | `GenkiTests/` | Swift Testing unit tests; `TestStore` gives each test an in-memory store |
 | `scripts/crap.sh`, `scripts/crap.py` | The CRAP gate |
 | `scripts/check_guardrails.py`, `scripts/check_docs_sync.py`, `scripts/check_i18n.py` | CI gates for privacy/network/file guardrails, bilingual doc parity, and I18N coverage |
-| `scripts/verify.sh` | Unified local verification runner (`--fast` or full) |
+| `scripts/test_gates.py`, `scripts/verify.sh` | Unit tests for CI gate scripts and unified local verification runner (`--fast` or full) |
 | `.github/workflows/ci.yml`, `scripts/ci_simulator.py` | CI pipeline and simulator selector |
 | `Genki/DesignSystem/` | Starting in M4: color, type and spacing tokens, and shared components (T-029) |
 
