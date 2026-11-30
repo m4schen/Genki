@@ -27,9 +27,14 @@ struct StoreUnavailableView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("无法打开健康记录", systemImage: "exclamationmark.triangle")
+            Label("Unable to Open Health Records", systemImage: "exclamationmark.triangle")
         } description: {
-            Text("你的记录仍保存在本机，没有被删除。请重新打开应用；如果问题持续，请更新到最新版本。")
+            Text(
+                """
+                Your records are still saved on this device and have not been deleted. \
+                Please reopen the app; if the issue persists, update to the latest version.
+                """
+            )
             Text(error.localizedDescription)
                 .font(.footnote)
                 .foregroundStyle(.secondary)

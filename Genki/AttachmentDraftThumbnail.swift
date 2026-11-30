@@ -3,6 +3,7 @@ import SwiftUI
 /// A not-yet-saved attachment in the add-record form, with a remove button.
 struct AttachmentDraftThumbnail: View {
     let attachment: AttachmentDraft
+    let displayName: String
     let onDelete: () -> Void
 
     var body: some View {
@@ -30,7 +31,7 @@ struct AttachmentDraftThumbnail: View {
             }
             .buttonStyle(.plain)
             .padding(5)
-            .accessibilityLabel("移除\(attachment.displayName)")
+            .accessibilityLabel("Remove \(displayName)")
         }
     }
 }

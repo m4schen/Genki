@@ -30,18 +30,18 @@ struct ContentView: View {
                 if filteredRecords.isEmpty {
                     ContentUnavailableView {
                         Label(
-                            isSearching ? "没有搜索结果" : "还没有健康记录",
+                            isSearching ? "No Search Results" : "No Health Records Yet",
                             systemImage: isSearching ? "magnifyingglass" : "heart.text.clipboard"
                         )
                     } description: {
                         Text(
                             isSearching
-                                ? "可以搜索医院、诊断、检查结果、药名或 OCR 原文。"
-                                : "把不同医院的就诊、体检和检查集中在这里。"
+                                ? "Search by hospital, diagnosis, results, medications, or raw OCR text."
+                                : "Keep visits, checkups, and test results from different hospitals in one place."
                         )
                     } actions: {
                         if !isSearching {
-                            Button("添加记录") {
+                            Button("Add Record") {
                                 isShowingNewRecord = true
                             }
                             .buttonStyle(.borderedProminent)
@@ -60,7 +60,7 @@ struct ContentView: View {
                                     // A swipe action, not `.onDelete`. `.onDelete` animates
                                     // the row away before the patient confirms.
                                     .swipeActions(edge: .trailing) {
-                                        Button("删除", systemImage: "trash") {
+                                        Button("Delete", systemImage: "trash") {
                                             pendingDeletion = record
                                         }
                                         .tint(.red)
@@ -77,18 +77,18 @@ struct ContentView: View {
                     .listStyle(.insetGrouped)
                 }
             }
-            .navigationTitle("健康记录")
+            .navigationTitle("Health Records")
             .searchable(
                 text: $searchText,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "搜索医院、诊断或检查结果"
+                prompt: "Search hospitals, diagnoses, or results"
             )
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         isShowingNewRecord = true
                     } label: {
-                        Label("添加记录", systemImage: "plus")
+                        Label("Add Record", systemImage: "plus")
                     }
                 }
             }
@@ -103,31 +103,31 @@ struct ContentView: View {
                 }
             }
             .alert(
-                "演示数据载入失败",
+                "Failed to Load Demo Data",
                 isPresented: Binding(isPresenting: $demoSeedError)
             ) {
-                Button("好", role: .cancel) {}
+                Button("OK", role: .cancel) {}
             } message: {
                 Text(demoSeedError ?? "")
             }
             .confirmationDialog(
-                "删除这条记录？",
+                "Delete this record?",
                 isPresented: Binding(isPresenting: $pendingDeletion),
                 titleVisibility: .visible,
                 presenting: pendingDeletion
             ) { record in
-                Button("删除", role: .destructive) {
+                Button("Delete", role: .destructive) {
                     delete(record)
                 }
-                Button("取消", role: .cancel) {}
+                Button("Cancel", role: .cancel) {}
             } message: { _ in
-                Text("记录和其中的资料会从本机删除，无法恢复。")
+                Text("This record and its attachments will be removed from this device and cannot be recovered.")
             }
             .alert(
-                "无法删除记录",
+                "Unable to Delete Record",
                 isPresented: Binding(isPresenting: $deletionError)
             ) {
-                Button("好", role: .cancel) {}
+                Button("OK", role: .cancel) {}
             } message: {
                 Text(deletionError ?? "")
             }
@@ -168,14 +168,14 @@ private struct HealthRecordRow: View {
                 HStack(spacing: 7) {
                     Text(
                         record.hospitalName.isEmpty
-                            ? String(localized: "未填写医院 / 机构")
+                            ? String(localized: "Hospital or Clinic Not Set")
                             : record.hospitalName
                     )
                     .font(.headline)
                     .lineLimit(1)
 
                     if record.isDemo {
-                        Text("演示")
+                        Text("Demo")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(.orange)
                     }
@@ -194,10 +194,11 @@ private struct HealthRecordRow: View {
                     }
 
                     if !record.attachments.isEmpty {
-                        Label(
-                            "\(record.attachments.count)",
-                            systemImage: "paperclip"
-                        )
+                        Label {
+                            Text(record.attachments.count, format: .number)
+                        } icon: {
+                            Image(systemName: "paperclip")
+                        }
                     }
                 }
                 .font(.caption)
@@ -222,7 +223,7 @@ private struct HealthRecordRow: View {
         if !record.visitReason.isEmpty {
             return record.visitReason
         }
-        return String(localized: "尚未填写诊断或结论")
+        return String(localized: "No diagnosis or conclusion yet")
     }
 
     private var summaryIsEmpty: Bool {

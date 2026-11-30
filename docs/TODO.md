@@ -1,6 +1,6 @@
 # TODO
 
-The single backlog for humans and agents (D-011), ordered by milestone (D-019). Work the current milestone before you start a later one. Quality-gate items (T-005, T-006) can be picked up any time during M1–M2.
+The single backlog for humans and agents (D-011), kept single-language English as a high-frequency tracking file (D-028), ordered by milestone (D-019). Work the current milestone before you start a later one. Quality-gate items (T-005, T-006) can be picked up any time during M1–M2.
 
 **Markers:** `[ ]` open · `[~]` in progress (add `@who`) · `[x]` done (add the commit hash or PR) · `[!]` blocked (add the reason)
 
@@ -21,8 +21,8 @@ Complete: T-001, T-002, T-003, T-004, T-019, T-020 and T-027 are in **Done**.
   - Done when: a test opens a V1 store through the plan. (The recoverable error screen already shipped as T-041.)
 - [ ] **T-021** Add `com.apple.developer.default-data-protection = NSFileProtectionComplete` · P1 · F6.2 · D-012
   - Done when: an entitlements file is checked in, and a check on a device shows the store file's `FileProtectionType` is `.complete`.
-- [ ] **T-014** Backup export and restore · P0 · F6.4 · D-022, D-023
-  - Done when: export, then delete the app, then restore round-trips the demo records with every attachment hash matching (tested); restoring twice creates no duplicates; the encrypted path decrypts with the right password and fails clearly with a wrong one; plain export shows the warning.
+- [ ] **T-014** Backup export and restore · P0 · F6.4, F7.1 · D-022, D-023, D-031, D-032
+  - Done when: `HealthRecordTransfer` includes `medicalRecordNumber`, `followUpDate`, and attachment `sortOrder`/`source`/`displayName` before freezing v1; `manifest.json` hashes both `records.json` and every asset; plain export writes a standard `.zip` (built with `Compression`) with warning and encrypted export uses Apple Encrypted Archive (`.genkibackup`); temporary files use `.completeFileProtection` and are deleted via `defer`; export → delete → restore round-trips demo records with matching hashes; restoring twice creates no duplicates; conflict resolution (D-031 Q-1) and corrupt-asset fail-closed + rescue (D-031 Q-2) are unit-tested; backup/restore diagrams are added to `ARCHITECTURE.md`.
 - [ ] **T-005** Set up the duplication gate (PMD CPD, Swift, 50 tokens) · P2 · F8.5
   - Done when: one command reports clones and the repo has none above the threshold. (The duplicate `String.trimmed` it would have caught was already merged into `String+Trimmed.swift`, 5c1231f.)
 - [ ] **T-042** Improve OCR field extraction, found while pinning it (T-002) · P2 · F3.2 · UC1
@@ -30,19 +30,19 @@ Complete: T-001, T-002, T-003, T-004, T-019, T-020 and T-027 are in **Done**.
   - (b) Full-width digits in dates ("２０２６年３月５日") aren't parsed.
   - (c) Inferred, untested: "医生建议：…" may also be read as a doctor name.
   - Done when: each case has a test with the behavior the product wants.
-- [ ] **T-006** Set up the mutation gate (`muter`) against `GenkiTests` · P2 · F8.5
-  - Done when: `muter` runs on `OCRService.swift` and survivors are listed or killed.
+- [ ] **T-006** Mutation testing spike (`muter` vs `GenkiCore` local Swift Package / targeted runner) · P2 · F8.5 · D-004, D-034
+  - Done when: a time-boxed spike evaluates `muter` against Xcode 26+ / Swift Testing / synchronized groups; either `muter` runs cleanly on `OCRService.swift` with survivors listed/killed, or a `DECISIONS.md` entry records the fallback strategy (`GenkiCore` Swift Package or targeted mutation script).
 
 ## M2 Core features
 
-- [ ] **T-010** Edit an existing record (reuse the create form) · P1 · F1.3
-  - Done when: from the detail view, editing a field and saving updates `updatedAt`, and the change persists across relaunch.
+- [ ] **T-010** Edit an existing record, including adding and removing attachments (reuse the create form) · P1 · F1.3
+  - Done when: from the detail view, editing fields and adding/removing attachments updates `updatedAt`, and every change persists across relaunch.
 - [ ] **T-013** Import PDFs and files via `fileImporter`, with OCR on PDF pages · P1 · F2.3
   - Done when: a fictional PDF imports as attachments with `source = fileImport`, and its OCR text fills empty fields.
-- [ ] **T-022** Mark OCR-filled fields "from OCR" until the user edits or confirms them · P1 · F3.5 · D-014
+- [ ] **T-022** Mark OCR-filled fields "From OCR" until the user edits or confirms them · P1 · F3.5 · D-014
   - Done when: after OCR, filled fields show the marker; editing a field removes its marker; fields the user typed never get one.
-- [ ] **T-023** Share a record's original images through the system share sheet · P1 · F5.3
-  - Done when: from the detail view, sharing sends the untouched original bytes (hash matches); nothing is shared without a user tap.
+- [ ] **T-023** Share a record's original images through the system share sheet · P1 · F5.3 · D-032
+  - Done when: from the detail view, sharing sends the untouched original bytes (hash matches); any temporary files use `.completeFileProtection` and are cleaned up; nothing is shared without a user tap.
 - [ ] **T-026** XCUITest smoke flow, run in CI: create → search → edit → delete with confirmation · P1 · F8.8 · D-020
   - Done when: the flow passes locally and in CI and uses only fictional data.
 
@@ -50,16 +50,14 @@ Complete: T-001, T-002, T-003, T-004, T-019, T-020 and T-027 are in **Done**.
 
 - [ ] **T-012** iPad layout with `NavigationSplitView` · P1 · F4.4 · D-008
   - Done when: on iPad Pro 11" the list and detail show side by side in landscape (screenshot); iPhone is unchanged.
-- [ ] **T-011** Add a String Catalog (`Localizable.xcstrings`) with zh-Hans as the source and English as the second language · P1 · F8.2 · D-009
-  - Done when: every user-facing string is in the catalog; the app runs in English with no Chinese left in the UI.
 - [ ] **T-024** Opt-in app lock (Face ID / passcode) and an app-switcher privacy cover · P1 · F6.3 · D-013
-  - Done when: the lock is off by default; when it's on, a relaunch or return from background asks to unlock; the app-switcher snapshot shows no record content; `NSFaceIDUsageDescription` is added.
+  - Done when: the lock is off by default; when it's on, a relaunch or return from background asks to unlock; the app-switcher snapshot shows no record content; `NSFaceIDUsageDescription` is added and localized in `InfoPlist.xcstrings`.
 
 ## M4 UI/UX design
 
 - [ ] **T-028** Build 2–3 distinct visual directions as clickable mockups of the list, record and add-record screens; the human picks one · P1 · F10.1 · D-025
-  - Done when: the human has chosen a direction and the choice is recorded in DECISIONS.md.
-- [ ] **T-029** Write `docs/DESIGN.md` and build `Genki/DesignSystem/` (color, type and spacing tokens, plus shared components) · P1 · F10.2 · D-024
+  - Done when: the human has chosen a direction and the choice is recorded in `DECISIONS.md` (both mirrors).
+- [ ] **T-029** Write `docs/{en,zh-CN}/DESIGN.md` and build `Genki/DesignSystem/` (color, type and spacing tokens, plus shared components) · P1 · F10.2 · D-024
   - Done when: tokens are defined once, and support light, dark and Dynamic Type.
 - [ ] **T-030** Rebuild each screen on the design system with the Visual parity playbook: list, detail, form, attachment viewer, settings, backup · P1 · F10.3
   - Done when: each screen has before/after screenshots on iPhone and iPad; no screen uses styling outside `DesignSystem/`.
@@ -70,13 +68,14 @@ Complete: T-001, T-002, T-003, T-004, T-019, T-020 and T-027 are in **Done**.
 
 ## M5 Release
 
-- [ ] **T-032** Release prep (agent): version and build bump, release notes, a check that the privacy label is "Data Not Collected", draft App Store text · P1 · D-021
+- [ ] **T-032** Release prep (agent): version and build bump, bilingual release notes, a check that the privacy label is "Data Not Collected", draft bilingual App Store text · P1 · D-021
   - Done when: the human has approved the prep PR.
 - [ ] **T-033** Archive, sign, TestFlight, then App Store submission (human only) · P1 · D-021
   - Done when: v1.0.0 is live, and the `v1.0.0` tag is pushed.
 
 ## Post-v1
 
+- [ ] **T-045** English medical report OCR field extraction (labels, keywords, and English date formats) · P2 · F3.2 · D-029
 - [ ] **T-015** Follow-up reminders through local notifications · P2 · F1.5
 - [ ] **T-016** Filter by category, institution and date range · P2 · F4.3
 - [ ] **T-018** Search performance check at 1,000 records (measure before changing anything) · P2 · F4.2
@@ -87,10 +86,7 @@ Complete: T-001, T-002, T-003, T-004, T-019, T-020 and T-027 are in **Done**.
 
 ## Needs decision
 
-Add questions here as `Q-n`, with the feature ID. Settle these before T-014 starts.
-
-- [ ] **Q-1** Restore finds a record with the same `recordID` but different content: which one wins? Recommended: keep whichever has the newer `updatedAt`, and never delete device records that aren't in the backup · F6.4 · UC8 4a
-- [ ] **Q-2** Restore finds a missing or corrupt asset: skip that record, or restore nothing? Recommended: restore nothing, and name the affected records · F6.4 · UC8 3b
+Add questions here as `Q-n`, with the feature ID. (Q-1 and Q-2 were settled in D-031.)
 
 ## Done
 
@@ -124,3 +120,9 @@ Add questions here as `Q-n`, with the feature ID. Settle these before T-014 star
   - Proof (PR #4): run 42342747562 green on all steps (lint, simulator, build + test with warnings as errors, CRAP); run 42345387043 red on the deliberate `CIRedCheckTests` failure only (commit 4de43bc, reverted).
   - First run failed: `xcodebuild` found no simulator by name although iPhone 17 on iOS 26.5 existed (inferred: the simulator service hadn't started). `scripts/ci_simulator.py` now runs `simctl` first and passes an exact UDID.
 - [x] **T-040** Add USE_CASES.md, ARCHITECTURE.md (Mermaid diagrams) and the docs index for human readers · c8b56da
+- [x] **T-043** Bilingual documentation mirrors (`README.md`/`README.zh-CN.md`, `docs/en/` ↔ `docs/zh-CN/`), OSS/privacy templates, clean-context review policy, `scripts/verify.sh`, and CI gates (`check_docs_sync.py`, `check_i18n.py`, `check_guardrails.py`, `test_gates.py`) · P1 · F8.5, F8.6 · D-028, D-034, D-035 · 8f1eb45, e599cc1, 9f887a1, b646b92
+  - Done when: all mirrored docs exist in `en` and `zh-CN`, GitHub templates and `CONTRIBUTING`/`PRIVACY`/`SECURITY` are checked in, `scripts/verify.sh` and `scripts/test_gates.py` pass locally, and all gate scripts are wired into `.github/workflows/ci.yml`.
+- [x] **T-044** Lower minimum deployment target to iOS/iPadOS 26.0 · P1 · F8.1 · D-033 · 71a2c03
+  - Done when: `IPHONEOS_DEPLOYMENT_TARGET = 26.0` in `Genki.xcodeproj`, `scripts/ci_simulator.py` uses `MINIMUM_IOS = (26, 0)`, and build + tests pass with warnings as errors.
+- [x] **T-011** Pulled forward from M3: Migrate UI to English source language with `zh-Hans` String Catalogs (`Localizable.xcstrings`, `InfoPlist.xcstrings`), fix measured I18N traps, and add locale-aware DEBUG demo data · P1 · F8.2, F9.1 · D-029, D-030 · e599cc1, b646b92
+  - Done when: every user-facing string and permission prompt is in `Localizable.xcstrings` / `InfoPlist.xcstrings` (`en` source, 100% `zh-Hans` coverage verified by `check_i18n.py`); `DetailRow`/`DetailBlock` use `LocalizedStringResource`; default attachment names render dynamically; `OCRService.pageSeparator` is language-neutral; `sourceLanguageCode` uses BCP-47 tags; `DemoDataSeeder` supports `en` and `zh-Hans` fictional datasets (tested); iPhone and iPad simulator screenshots are verified in both languages. (CRAP gate: not run locally, `lizard` not installed; runs in CI.)

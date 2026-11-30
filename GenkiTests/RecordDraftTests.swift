@@ -101,7 +101,7 @@ struct RecordDraftTests {
         #expect(draft.diagnosisOrConclusion.value == "双眼轻度近视")
     }
 
-    @Test("Attachments are numbered in the order they were added")
+    @Test("Attachments keep default display names empty and resolve dynamically by order")
     func numbersAttachments() {
         var draft = RecordDraft()
 
@@ -109,12 +109,19 @@ struct RecordDraftTests {
         draft.addScannedPage(Data([2]))
         draft.addImportedImage(Data([3]), contentType: "public.png")
 
-        #expect(draft.attachments.map(\.displayName) == ["扫描页 1", "扫描页 2", "影像 3"])
+        #expect(draft.attachments.map(\.displayName) == ["", "", ""])
+        #expect(
+            draft.attachments.map { draft.displayName(for: $0) } == [
+                AttachmentKind.document.defaultDisplayName(at: 0),
+                AttachmentKind.document.defaultDisplayName(at: 1),
+                AttachmentKind.medicalImage.defaultDisplayName(at: 2),
+            ]
+        )
         #expect(draft.attachments.map(\.kind) == [.document, .document, .medicalImage])
         #expect(draft.attachments.map(\.source) == [.scanner, .scanner, .photoLibrary])
     }
 
-    @Test("Removing an attachment removes only that one")
+    @Test("Removing an attachment removes only that one and renumbers remaining defaults")
     func removesAttachment() throws {
         var draft = RecordDraft()
         draft.addScannedPage(Data([1]))
@@ -123,7 +130,23 @@ struct RecordDraftTests {
 
         draft.removeAttachment(id: first.id)
 
+        let remaining = try #require(draft.attachments.first)
         #expect(draft.attachments.map(\.data) == [Data([2])])
+        #expect(draft.displayName(for: remaining) == AttachmentKind.document.defaultDisplayName(at: 0))
+    }
+
+    @Test("Custom attachment display names take precedence over dynamic numbering")
+    func preservesCustomAttachmentDisplayName() {
+        let draft = RecordDraft()
+        let custom = AttachmentDraft(
+            data: Data([9]),
+            kind: .medicalImage,
+            contentType: "public.png",
+            displayName: "  Chest X-Ray (Custom)  ",
+            source: .photoLibrary
+        )
+
+        #expect(draft.displayName(for: custom) == "Chest X-Ray (Custom)")
     }
 
     // MARK: Saving (T-009)

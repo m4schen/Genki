@@ -1,6 +1,8 @@
 # Decisions
 
-This log is append-only. To change a decision, add a new entry that supersedes the old one, and mark the old one `superseded by D-xxx`.
+English | [简体中文](../zh-CN/DECISIONS.md)
+
+This log is append-only. To change a decision, add a new entry that supersedes the old one, and mark the old one `superseded by D-xxx`. Keep `docs/en/DECISIONS.md` and `docs/zh-CN/DECISIONS.md` synchronized in the same PR (D-028).
 
 **Status:** `accepted` · `proposed` (waiting for a human yes) · `superseded`
 
@@ -35,10 +37,10 @@ Template:
 - Consequences: Rule changes happen only in `AGENTS.md`.
 
 ## D-004 Swift stand-ins for ub-mode's quality tools, phased in
-- Date: 2026-11-05 · Status: accepted
-- Decision: CRAP comes from `lizard` + `xccov` via `scripts/crap.sh` (threshold < 10, non-View code). Duplication comes from PMD CPD (50 tokens). Mutation testing uses `muter`. Lint uses SwiftLint `--strict`. Build, tests and lint block merging as soon as each exists. CRAP, duplication and mutation block once their tool lands; until then, a report says "not run".
+- Date: 2026-11-05 · Status: accepted (refined by D-034)
+- Decision: CRAP comes from `lizard` + `xccov` via `scripts/crap.sh` (threshold < 10, non-View code). Duplication comes from PMD CPD (50 tokens). Mutation testing uses `muter` (see D-034 spike policy). Lint uses SwiftLint `--strict`. Build, tests and lint block merging as soon as each exists. CRAP, duplication and mutation block once their tool lands; until then, a report says "not run".
 - Why: `crapper`, `dryer` and `mutator` support Clojure, Java, Go, TypeScript, Rust and Python, but not Swift. Making every gate blocking on day one would stop all work.
-- Consequences: Contributors need `lizard`, `pmd` and `muter` installed.
+- Consequences: Contributors need `lizard` and `pmd` installed.
 
 ## D-005 Audience: a public App Store app, one person per install
 - Date: 2026-11-05 · Status: accepted
@@ -49,10 +51,10 @@ Template:
 ## D-006 v1 scope
 - Date: 2026-11-05 · Status: accepted
 - Decision:
-  - In v1: create, edit and delete records with confirmation; scan, photo and PDF/file import; on-device OCR with suggestions; search; the iPad split layout; backup and restore; English UI; sharing original images; the M4 redesign and onboarding.
-  - After v1: iCloud sync, Apple Health writes, reminders, filters, a formatted PDF summary, and family profiles.
+  - In v1: create, edit and delete records with confirmation; scan, photo and PDF/file import; on-device OCR with suggestions; search; the iPad split layout; backup and restore; bilingual English & Simplified Chinese UI; sharing original images; the M4 redesign and onboarding.
+  - After v1: English report OCR field extraction, iCloud sync, Apple Health writes, reminders, filters, a formatted PDF summary, and family profiles.
 - Why: It's the smallest app that's safe to trust with records. Users can fix mistakes, can't lose data by accident, and can get everything back out.
-- Consequences: Work outside the v1 list waits in TODO → Post-v1.
+- Consequences: Work outside the v1 list waits in `docs/TODO.md` → Post-v1.
 
 ## D-007 Existing stores hold real data
 - Date: 2026-11-05 · Status: accepted
@@ -67,10 +69,10 @@ Template:
 - Consequences: The definition of done needs screenshots on both devices.
 
 ## D-009 Languages
-- Date: 2026-11-05 · Status: accepted
+- Date: 2026-11-05 · Status: superseded by D-028, D-029
 - Decision: Docs, code, comments and commits are in English. The UI's source language is Simplified Chinese, and English is the second UI language. README stays in Chinese for users.
 - Why: English suits contributors and agents. Chinese is the primary audience.
-- Consequences: A String Catalog is required (T-011).
+- Consequences: Superseded: documentation is now mirrored in English and Simplified Chinese (D-028), and the UI development source language is now English with Simplified Chinese translations (D-029).
 
 ## D-010 Git flow
 - Date: 2026-11-05 · Status: accepted
@@ -82,7 +84,7 @@ Template:
 - Date: 2026-11-05 · Status: accepted
 - Decision: `docs/TODO.md` is the single backlog. There are no GitHub Issues or Linear boards for planning.
 - Why: Agents update the task in the same commit as the code, and it works offline.
-- Consequences: GitHub Issues are only for outside bug reports. Agents move any accepted ones into TODO.md.
+- Consequences: GitHub Issues are only for outside bug reports. Agents move any accepted ones into `docs/TODO.md`.
 
 ## D-012 Data is unreadable while the device is locked
 - Date: 2026-11-05 · Status: accepted
@@ -98,14 +100,14 @@ Template:
 
 ## D-014 Fields filled by OCR are marked
 - Date: 2026-11-05 · Status: accepted
-- Decision: A field filled by OCR shows a "from OCR" marker until the user edits or confirms it. There is no pop-up review step.
+- Decision: A field filled by OCR shows a "From OCR" marker until the user edits or confirms it. There is no pop-up review step.
 - Why: The form is already on screen. A pop-up adds a step every time, and people learn to tap through it.
 - Consequences: The form has to track which fields OCR filled.
 
 ## D-015 CI on GitHub Actions
 - Date: 2026-11-05 · Status: accepted
 - Decision: Run build, tests and SwiftLint on every PR, on `macos-26` runners. Set it up right after T-001.
-- Why: macOS runners are free for public repos. The runners have Xcode 26.x, so CI also catches APIs newer than the iOS 26.5 minimum.
+- Why: macOS runners are free for public repos. The runners have Xcode 26.x, so CI also catches newer-SDK API usage.
 - Consequences: CI may run a different Xcode version than local builds (27.2).
 
 ## D-016 Swift 6 language mode
@@ -145,21 +147,21 @@ Template:
 - Consequences: Agents never touch certificates, profiles or App Store Connect.
 
 ## D-022 Backup format
-- Date: 2026-11-05 · Status: accepted
+- Date: 2026-11-05 · Status: accepted (refined by D-031, D-032)
 - Decision: A backup contains:
-  - `manifest.json`: format version, app version, creation date, record count, and a SHA-256 hash for every asset
+  - `manifest.json`: format version, app version, creation date, record count, and a SHA-256 hash for `records.json` and every asset
   - `records.json`: an array of `HealthRecordTransferRecord`
   - `assets/<attachmentID>.<ext>`: the original bytes, untouched
-  
+
   Restore matches on `recordID` / `attachmentID`, so it is idempotent and adds no duplicates.
 - Why: JSON plus the original files can be read without Genki. The hashes prove a restore came back complete.
 - Consequences: Changing the format means bumping its version and keeping a reader for every older version.
 
 ## D-023 Backups are encrypted by default
-- Date: 2026-11-05 · Status: accepted
+- Date: 2026-11-05 · Status: accepted (refined by D-032)
 - Decision: Export offers **Encrypted** (the default) or **Plain**. Encrypted uses Apple Encrypted Archive with the `hkdf_sha256_aesctr_hmac__scrypt__none` password profile. Plain is a zip, shown with a warning. The UI says that a lost password means a lost backup.
 - Why: A backup leaves the protected app container. Apple Encrypted Archive is built in, so no dependency is added. The plain option keeps the data portable.
-- Consequences: iOS availability of the profile is inferred and not yet tested; T-014 verifies it. A forgotten password can't be recovered.
+- Consequences: iOS availability of the profile is verified in T-014. A forgotten password can't be recovered.
 
 ## D-024 Functional first; design system from M4
 - Date: 2026-11-05 · Status: accepted
@@ -169,7 +171,7 @@ Template:
 
 ## D-025 How the M4 design is chosen
 - Date: 2026-11-05 · Status: accepted
-- Decision: An agent builds 2–3 distinct clickable mockups of the list, record and add-record screens, and the human picks one. The choice becomes `docs/DESIGN.md` plus `Genki/DesignSystem/`. Each screen is then rebuilt with the Visual parity playbook.
+- Decision: An agent builds 2–3 distinct clickable mockups of the list, record and add-record screens, and the human picks one. The choice becomes `docs/{en,zh-CN}/DESIGN.md` plus `Genki/DesignSystem/`. Each screen is then rebuilt with the Visual parity playbook.
 - Why: Choosing between real options is faster than describing a look from scratch (Exhaust the Design Space for a decision that's hard to undo).
 - Consequences: The design-system folder means each style choice lives in one place.
 
@@ -184,3 +186,56 @@ Template:
 - Decision: `scripts/crap.sh` scores every function that `lizard` finds under `Genki/`, except functions declared inside a type that conforms to `View`. A function fails at CRAP ≥ 10. CI runs the gate on every PR.
 - Why: Layout code has no unit tests by design (D-020 keeps UI testing to one smoke flow), so a View's CRAP would always be "uncovered" and the number would mean nothing. Everything else, including adapters like `OCRService`, has to be simple, tested, or both.
 - Consequences: `lizard` doesn't report computed properties, so their getters (for example `categoryValue`) aren't scored. Keep real logic in functions, or test the property directly.
+
+## D-028 Bilingual documentation mirrors and single-language high-frequency docs
+- Date: 2026-11-30 · Status: accepted (supersedes D-009 for documentation)
+- Decision: User-facing and stable engineering docs live in English and Simplified Chinese mirrors: `README.md` (default English) + `README.zh-CN.md`, `CONTRIBUTING.md` + `CONTRIBUTING.zh-CN.md`, `PRIVACY.md` + `PRIVACY.zh-CN.md`, `SECURITY.md` + `SECURITY.zh-CN.md`, and mirrored directories `docs/en/` ↔ `docs/zh-CN/` (`README.md`, `USE_CASES.md`, `ARCHITECTURE.md`, `FEATURE_MAP.md`, `DECISIONS.md`, and future `DESIGN.md`). High-frequency workflow and agent instruction files (`AGENTS.md`, `CLAUDE.md`, `docs/TODO.md`) stay single-language English as the single source of truth; `docs/GLOSSARY.md` stays a single multi-language table. `scripts/check_docs_sync.py` blocks CI if mirrors drift in files, stable IDs (`D-xxx`, `UCx`, `Fx.y`), or Mermaid diagram counts.
+- Why: Both Chinese and international contributors and users should be able to read the project documentation natively, while avoiding constant merge/sync churn on task markers and agent instructions.
+- Consequences: Any change to a mirrored doc requires updating its counterpart in the same PR.
+
+## D-029 English as UI source language with Simplified Chinese localization
+- Date: 2026-11-30 · Status: accepted (supersedes D-009 for app UI)
+- Decision: Set English (`en`) as the app's development source language and maintain Simplified Chinese (`zh-Hans`) translations in `Genki/Localizable.xcstrings` and `Genki/InfoPlist.xcstrings`. Pull T-011 forward from M3 into M1 so new screens are localized from day one. Fix measured I18N traps: custom view titles take `LocalizedStringResource` / `LocalizedStringKey` instead of raw `String`; default attachment display names are resolved dynamically at presentation time rather than persisted as translated strings; `OCRService.pageSeparator` is language-neutral (`\n\n---\n\n`); `HealthRecord.sourceLanguageCode` stores full BCP-47 tags. `scripts/check_i18n.py` verifies 100% `en` + `zh-Hans` coverage in CI. English medical report OCR field extraction is deferred to Post-v1 (T-045).
+- Why: Aligns `project.pbxproj` (`developmentRegion = en`), open-source contributor conventions, and Xcode String Catalog symbols, while preventing localization debt before M1/M2 UI work.
+- Consequences: Every new user-facing string and permission prompt must add its `zh-Hans` translation in the same commit or CI fails.
+
+## D-030 Locale-aware fictional demo data in DEBUG builds
+- Date: 2026-11-30 · Status: accepted
+- Decision: `DemoDataSeeder` (`#if DEBUG` only) includes two independent fictional datasets (`en` and `zh-Hans`) sharing the existing C2PA AI-generated demo images, chosen at initial empty-store launch from the active locale (injectable via `locale` parameter for unit tests). Demo record prose stays inside `#if DEBUG` Swift code and is never added to `Localizable.xcstrings`.
+- Why: Enables realistic English and Chinese UI verification, search testing, and App Store preview screenshots without polluting the production String Catalog.
+- Consequences: Demo records keep the language chosen when seeded; English demo records use strictly fictional hospital names.
+
+## D-031 Backup restore conflict resolution and corrupt-asset handling
+- Date: 2026-11-30 · Status: accepted (settles Q-1 and Q-2; refines D-022)
+- Decision:
+  - **Conflict resolution (Q-1):** Records matching a local `recordID` with identical fields and attachment hashes skip silently. Only when actual differences exist does the restore confirmation screen show a batch strategy picker: **Keep local (default)**, **Overwrite with backup**, or **Keep newer (`updatedAt`)**. Local-only records are never deleted. Every strategy remains idempotent on repeated restore.
+  - **Corrupt or missing assets (Q-2):** Fail closed by default — write nothing, list every affected record and asset, and recommend canceling. When intact records remain, offer an explicitly warned secondary rescue action to skip affected records completely and restore only the intact records. Never write partial or image-missing records.
+- Why: Blind Last-Write-Wins blocks rolling back accidental local edits from an older backup and can silently overwrite edits; pure all-or-nothing refusal can lock out hundreds of intact records when a single asset in a user's only backup is damaged.
+- Consequences: Restore verification computes intact, identical, new, conflicting, and damaged record sets before touching SwiftData.
+
+## D-032 Backup transfer completeness, plain ZIP, and temporary-file hygiene
+- Date: 2026-11-30 · Status: accepted (refines D-022 and D-023)
+- Decision: Before freezing backup `schemaVersion = 1` in T-014, extend `HealthRecordTransfer` to include `medicalRecordNumber`, `followUpDate`, and attachment `sortOrder` / `source` / `displayName`. Hash both `records.json` and every asset with SHA-256 in `manifest.json`. Plain export writes a standard `.zip` implemented with Apple's built-in `Compression` framework (zero third-party dependencies) rather than `.aar`, so files remain portable across platforms. Encrypted export registers a `.genkibackup` UTType. All temporary files created during export, restore, or sharing (T-023) use `.completeFileProtection` and are deleted via `defer`.
+- Why: `HealthRecordTransfer` currently omits several stored fields; `.aar` is not universally readable outside Apple platforms; temporary plaintext files must never linger in `tmp/`.
+- Consequences: T-014 includes a small pure-Swift ZIP module backed by `Compression` and round-trip tests covering every stored field.
+
+## D-033 Minimum deployment target iOS/iPadOS 26.0
+- Date: 2026-11-30 · Status: accepted
+- Decision: Lower `IPHONEOS_DEPLOYMENT_TARGET` from `26.5` to `26.0` (and update `scripts/ci_simulator.py` `MINIMUM_IOS` to `(26, 0)`).
+- Why: No code uses iOS 26.5-only APIs; requiring `.5` needlessly excludes App Store users on iOS 26.0–26.4 (D-005).
+- Consequences: CI continues running on the lowest available 26.0+ simulator on `macos-26` (currently 26.5+).
+
+## D-034 Automated guardrails, commit convention, and mutation-testing spike
+- Date: 2026-11-30 · Status: accepted (refines D-004)
+- Decision:
+  - Add `scripts/check_guardrails.py` to CI to enforce non-negotiables 1, 2, and 5 statically: no `print`/`debugPrint`/`dump`, no `import CloudKit`/`HealthKit`, no `URLSession`/`URLRequest`, and no `Logger` interpolation without `privacy: .private` under `Genki/`.
+  - Standardize commits on Conventional Commits (`type(scope): summary (T-xxx)`), with Why / What / Proof in the body for non-trivial changes.
+  - Time-box T-006 (`muter`) as a compatibility spike against Xcode 26+, Swift Testing, and file-system-synchronized groups; if incompatible or impractically slow on simulator targets, adopt a local `GenkiCore` Swift Package or lightweight targeted mutation runner via a new decision.
+- Why: Automating privacy/network non-negotiables prevents accidental regressions; `muter` compatibility with Swift Testing and Xcode 26 synchronized groups is unverified.
+- Consequences: CI gains a fast static gate before building; T-006 won't stall M1–M2 on incompatible third-party tooling.
+
+## D-035 No agent self-acceptance; clean-context independent PR review
+- Date: 2026-11-30 · Status: accepted
+- Decision: An agent that authored a non-trivial change must not self-approve it for PR or merge. Before asking the human to push or open a PR (D-010), launch a fresh, read-only clean-context review agent with no author conversation history, supplying only `AGENTS.md` (non-negotiables, 6-point review checklist, DoD), the relevant `docs/TODO.md` `Done when` criteria, and `git diff main...HEAD` (plus test/screenshot evidence). Findings use `Blocker / Major / Minor / Pass` with `file:line` evidence. Cap fix-and-recheck iterations at 2 rounds and escalate unresolved disagreements to the human. Purely trivial single-line typo edits may skip with `skip: trivial`. Also extend `scripts/check_guardrails.py` to reject committed signing/secret/database files and provide `scripts/verify.sh` as a single local verification entry point.
+- Why: Author agents carry confirmation bias and writing context that can mask faulty assumptions, weak tests, or subtle guardrail/I18N gaps. Independent review complements—and never replaces—human approval (D-010).
+- Consequences: Every non-trivial agent-authored branch undergoes an independent clean-context audit before PR approval; PRs record the review verdict and resolved findings.

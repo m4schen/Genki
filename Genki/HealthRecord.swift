@@ -34,7 +34,7 @@ final class HealthRecord {
         schemaVersion: Int = 1,
         createdAt: Date = .now,
         updatedAt: Date = .now,
-        sourceLanguageCode: String = Locale.current.language.languageCode?.identifier ?? "und",
+        sourceLanguageCode: String = HealthRecord.bcp47LanguageTag(),
         isDemo: Bool = false,
         occurredAt: Date = .now,
         hospitalName: String = "",
@@ -127,10 +127,10 @@ nonisolated enum HealthRecordCategory: String, CaseIterable, Identifiable, Senda
 
     var title: LocalizedStringResource {
         switch self {
-        case .visit: "就诊"
-        case .checkup: "体检"
-        case .test: "检查"
-        case .other: "其他"
+        case .visit: "Visit"
+        case .checkup: "Checkup"
+        case .test: "Test"
+        case .other: "Other"
         }
     }
 }
@@ -145,10 +145,26 @@ nonisolated enum AttachmentKind: String, CaseIterable, Identifiable {
 
     var title: LocalizedStringResource {
         switch self {
-        case .document: "文档"
-        case .medicalImage: "医学影像"
-        case .photo: "照片"
-        case .other: "其他资料"
+        case .document: "Document"
+        case .medicalImage: "Medical Image"
+        case .photo: "Photo"
+        case .other: "Other File"
+        }
+    }
+
+    /// Localized fallback name rendered dynamically from kind and 0-based order,
+    /// so default names follow app language changes without mutating SwiftData (D-029).
+    func defaultDisplayName(at order: Int) -> String {
+        let position = order + 1
+        switch self {
+        case .document:
+            return String(localized: "Document \(position)")
+        case .medicalImage:
+            return String(localized: "Medical Image \(position)")
+        case .photo:
+            return String(localized: "Photo \(position)")
+        case .other:
+            return String(localized: "File \(position)")
         }
     }
 }
@@ -161,6 +177,23 @@ nonisolated enum AttachmentSource: String {
 }
 
 extension HealthRecord {
+    /// Normalizes a `Locale` into a clean BCP-47 language tag (e.g. `zh-Hans`,
+    /// `zh-Hant`, `en-US`, `en`), stripping calendar/clock extensions (D-029).
+    nonisolated static func bcp47LanguageTag(for locale: Locale = .current) -> String {
+        let language = locale.language
+        guard let code = language.languageCode?.identifier, !code.isEmpty else {
+            return "und"
+        }
+
+        if code == "zh", let script = language.script?.identifier, !script.isEmpty {
+            return "\(code)-\(script)"
+        }
+        if let region = locale.region?.identifier, !region.isEmpty {
+            return "\(code)-\(region)"
+        }
+        return code
+    }
+
     var categoryValue: HealthRecordCategory {
         if let value = HealthRecordCategory(rawValue: category) {
             return value
@@ -190,5 +223,10 @@ extension RecordAttachment {
 
     var kindTitle: String {
         String(localized: kindValue.title)
+    }
+
+    var resolvedDisplayName: String {
+        let custom = displayName.trimmed
+        return custom.isEmpty ? kindValue.defaultDisplayName(at: sortOrder) : custom
     }
 }

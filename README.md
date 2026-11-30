@@ -1,42 +1,53 @@
 # Genki
 
-Genki 是一个面向患者的个人健康记录 iOS 应用原型，用来集中保存来自不同医院、体检机构和检查项目的资料。
+English | [简体中文](README.zh-CN.md)
 
-数据当前使用 SwiftData 保存在设备本地。应用不会主动把病例、图片或 OCR 结果上传到服务器，也未启用 CloudKit 或 HealthKit 权限。
+Genki is a patient-owned personal health archive for iPhone and iPad. It brings visit records, checkup reports, lab/exam results, and medical images from different hospitals into one private place on your device.
 
-## 当前功能
+All data stays on the device in a local SwiftData store. Genki never uploads records, images, or OCR text to any server, includes no third-party SDKs or analytics, and does not enable CloudKit or HealthKit in v1.
 
-- 记录就诊、体检、检查和其他健康资料
-- 保存医院、日期、诊断或结论、检查结果、用药和医嘱等信息
-- 使用系统文档扫描器扫描纸质资料
-- 从照片中添加报告、胸片、眼底图等影像附件
-- 使用 Apple Vision 在设备本地进行中英文 OCR
-- 按医院、诊断、检查结果、药名及 OCR 原文搜索
-- Debug 构建首次启动时提供三条本地演示记录
-- 删除记录前需要确认；OCR 只填写空白字段，不会覆盖你手动填写或选择的内容
-- 已定义版本化的记录导出格式，供日后的备份功能使用；暂不支持 iCloud 同步或写入系统健康数据
+## Current features
 
-演示记录均为虚构内容；其中的胸片和眼底图为带有 C2PA 来源信息的 AI 生成示意素材，不对应任何真实患者，也不能用于医学判断。
+- Record visits, checkups, tests, and other health documents
+- Save hospital/clinic name, date, department, doctor, record number, diagnosis or conclusion, examination/lab results, medications, doctor's advice, follow-up date, and personal notes
+- Scan paper documents with VisionKit's system document scanner
+- Import report photos and medical images (chest X-rays, fundus photos, etc.) from Photos
+- Run on-device OCR with Apple Vision (`zh-Hans`, `zh-Hant`, `en-US`)
+- Search across hospitals, diagnoses, results, medications, and raw OCR text
+- Confirm before deleting records; OCR only fills untouched default fields and never overwrites user input
+- Bilingual English and Simplified Chinese interface (`en` source + `zh-Hans` localization)
+- Locale-aware fictional demo records on first launch in DEBUG builds
+- Versioned, store-independent transfer types ready for upcoming encrypted backup and restore
 
-## 运行要求
+Demo records are entirely fictional. The included chest X-ray and fundus images are AI-generated illustrations carrying C2PA provenance metadata; they do not represent any real patient and must not be used for medical decisions.
 
-- macOS 与 Xcode 26.5 或更高版本
-- iOS 26.5 或更高版本的模拟器或设备
+## Requirements
 
-## 开始运行
+- macOS with Xcode 26.5 or later
+- iOS / iPadOS 26.0 or later simulator or device
 
-1. 使用 Xcode 打开 `Genki.xcodeproj`。
-2. 选择一个 iPhone 模拟器或已连接设备。
-3. 执行 **Product > Run**。
+## Getting started
 
-文档扫描依赖设备摄像头，在模拟器上可能不可用；照片导入和手动录入仍可正常测试。
+1. Open `Genki.xcodeproj` in Xcode.
+2. Select an iPhone or iPad simulator (or a connected device).
+3. Choose **Product > Run**.
 
-## 隐私说明
+The document scanner requires a physical device camera and is unavailable in the simulator. Photo import and manual entry work in the simulator.
 
-这是早期原型。OCR 结果可能存在识别错误，重要医疗信息应与原始报告核对。本应用不提供诊断或医疗建议。
+## Documentation
 
-提交 Issue 或示例数据时，请勿上传真实患者姓名、病历号、报告图片或其他敏感医疗信息。
+Start at [docs/README.md](docs/README.md) ([English docs](docs/en/README.md) · [中文文档](docs/zh-CN/README.md)).
 
-## 许可证
+- Privacy Policy: [PRIVACY.md](PRIVACY.md) ([中文](PRIVACY.zh-CN.md))
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) ([中文](CONTRIBUTING.zh-CN.md))
+- Security Policy: [SECURITY.md](SECURITY.md) ([中文](SECURITY.zh-CN.md))
 
-本项目以 Apache License 2.0 授权，详见 [LICENSE](LICENSE)。
+## Privacy & medical notice
+
+Genki is under active development toward v1. OCR results may contain errors—always verify important medical information against original reports. Genki does not interpret results, diagnose conditions, or provide medical advice.
+
+**Never upload real patient names, medical record numbers, hospital report images, or other sensitive health information** in issues, pull requests, or discussions.
+
+## License
+
+Licensed under the Apache License 2.0. See [LICENSE](LICENSE).

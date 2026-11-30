@@ -1,6 +1,8 @@
 # Architecture
 
-This file explains how Genki's code is organized, for humans first. It holds four diagrams: layers, domain model, the capture flow, and field origin. The diagrams are Mermaid, which GitHub renders. Update a diagram in the same PR as the code it describes. A stale diagram is worse than none.
+English | [简体中文](../zh-CN/ARCHITECTURE.md)
+
+This file explains how Genki's code is organized, for humans first. It holds four diagrams: layers, domain model, the capture flow, and field origin. The diagrams are Mermaid, which GitHub renders. Update both `docs/en/ARCHITECTURE.md` and `docs/zh-CN/ARCHITECTURE.md` in the same PR as the code they describe. A stale diagram is worse than none.
 
 ## 1. Layers: boundary, control, entity
 
@@ -43,7 +45,7 @@ flowchart LR
   HR --> RA
 ```
 
-Every piece of control logic is now its own plain type, with unit tests in `GenkiTests/`. Views only lay out and forward user actions. `HealthRecordTransfer` holds versioned types that aren't stored yet; they become the backup format (T-014).
+Every piece of control logic is now its own plain type, with unit tests in `GenkiTests/`. Views only lay out and forward user actions. `HealthRecordTransfer` holds versioned types that aren't stored yet; they become the backup format (T-014, D-032).
 
 **Where new code goes**
 
@@ -116,7 +118,7 @@ How to read the diagram:
 
 - **`*--` is composition.** Deleting a record deletes its attachments (`@Relationship(deleteRule: .cascade)`).
 - **Enums are stored as raw strings** (D-002).
-- **Only key fields are shown.** The full list is in `Genki/HealthRecord.swift`, and the terms are in `GLOSSARY.md`.
+- **Only key fields are shown.** The full list is in `Genki/HealthRecord.swift`, and the terms are in [../GLOSSARY.md](../GLOSSARY.md).
 
 ## 3. Capture flow (UC1)
 
@@ -152,7 +154,7 @@ Nothing touches the database until Save. Cancel just throws away the draft.
 
 ## 4. Field origin (design for T-038 and T-022)
 
-OCR must never overwrite what the patient chose (non-negotiable 6). To enforce that, each form field needs to remember where its value came from. The patient sees the "from OCR" marker while a field is in the `SuggestedByOCR` state.
+OCR must never overwrite what the patient chose (non-negotiable 6). To enforce that, each form field needs to remember where its value came from. The patient sees the "From OCR" marker while a field is in the `SuggestedByOCR` state.
 
 ```mermaid
 stateDiagram-v2
@@ -182,4 +184,4 @@ Only when a design is risky or hard to undo, and before the code is written:
 - the schema migration (T-007)
 - the app-lock states (T-024)
 
-Everything else is covered by code, tests and `AGENTS.md`.
+Everything else is covered by code, tests and [../../AGENTS.md](../../AGENTS.md).

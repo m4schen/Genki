@@ -1,6 +1,6 @@
-# Quality gates on every PR and on main (AGENTS.md -> Quality gates, D-015).
-# Runs on GitHub's macOS 26 image with Xcode 26.6, testing on an iOS 26.5+
-# simulator (26.5 is the app's minimum), so CI also catches newer APIs.
+# Quality gates on every PR and on main (AGENTS.md -> Quality gates, D-015, D-034).
+# Runs on GitHub's macOS 26 image with Xcode 26.6, testing on the lowest
+# available iOS 26.0+ simulator (26.0 is the app's minimum, D-033).
 name: CI
 
 on:
@@ -17,13 +17,32 @@ permissions:
 
 jobs:
   gates:
-    name: Lint, build, test, CRAP
+    name: Guardrails, docs, I18N, lint, build, test, CRAP
     runs-on: macos-26
     timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gate script self-tests
+        run: python3 -B -m unittest discover -s scripts -p "test_*.py"
+
+      - name: Privacy and network guardrails
+        run: python3 scripts/check_guardrails.py
+
+      - name: Bilingual docs sync
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 scripts/check_docs_sync.py --diff-base "origin/${{ github.base_ref }}"
+          else
+            python3 scripts/check_docs_sync.py
+          fi
+
+      - name: I18N catalog and source check
+        run: python3 scripts/check_i18n.py
 
       - name: Lint (SwiftLint, strict)
         run: |
@@ -32,7 +51,7 @@ jobs:
           swiftlint lint --strict --reporter github-actions-logging
 
       # The image lists simulator devices, but Xcode 26.6 saw none of them on
-      # the first run. So pick an iOS 26.5+ runtime and reuse or create a device.
+      # the first run. So pick an iOS 26.0+ runtime and reuse or create a device.
       - name: Pick an iOS simulator
         run: |
           xcrun simctl list runtimes

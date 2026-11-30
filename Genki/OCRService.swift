@@ -6,7 +6,7 @@ import Vision
 /// Boundary to Apple Vision. Recognition runs on the device and off the
 /// main thread; nothing leaves the device (non-negotiable 1).
 enum OCRService {
-    nonisolated static let pageSeparator = "\n\n—— 下一页 ——\n\n"
+    nonisolated static let pageSeparator = "\n\n---\n\n"
 
     static func recognize(imageData: [Data]) async throws -> String {
         guard !imageData.isEmpty else {
@@ -49,7 +49,7 @@ enum OCRError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .noImages: String(localized: "没有可识别的图片。")
+        case .noImages: String(localized: "No images to recognize.")
         }
     }
 }

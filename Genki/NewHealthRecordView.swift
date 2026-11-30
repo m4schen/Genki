@@ -39,18 +39,18 @@ struct NewHealthRecordView: View {
                 )
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle("添加记录")
+            .navigationTitle("Add Record")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button("Cancel") {
                         dismiss()
                     }
                     .disabled(isRecognizing)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button("Save") {
                         save()
                     }
                     .fontWeight(.semibold)
@@ -63,6 +63,7 @@ struct NewHealthRecordView: View {
                     } label: {
                         Image(systemName: "chevron.up")
                     }
+                    .accessibilityLabel("Previous Field")
                     .disabled(previousField == nil)
 
                     Button {
@@ -70,11 +71,12 @@ struct NewHealthRecordView: View {
                     } label: {
                         Image(systemName: "chevron.down")
                     }
+                    .accessibilityLabel("Next Field")
                     .disabled(nextField == nil)
 
                     Spacer()
 
-                    Button("完成") {
+                    Button("Done") {
                         focusedField = nil
                     }
                 }
@@ -101,20 +103,20 @@ struct NewHealthRecordView: View {
                 importPhotos(items)
             }
             .alert(
-                "无法处理资料",
+                "Unable to Process File",
                 isPresented: Binding(isPresenting: $errorMessage)
             ) {
-                Button("好", role: .cancel) {}
+                Button("OK", role: .cancel) {}
             } message: {
-                Text(errorMessage ?? "请重试。")
+                Text(errorMessage ?? String(localized: "Please try again."))
             }
             .alert(
-                "无法保存记录",
+                "Unable to Save Record",
                 isPresented: Binding(isPresenting: $saveErrorMessage)
             ) {
-                Button("好", role: .cancel) {}
+                Button("OK", role: .cancel) {}
             } message: {
-                Text(saveErrorMessage ?? "请重试。")
+                Text(saveErrorMessage ?? String(localized: "Please try again."))
             }
         }
     }
@@ -129,6 +131,7 @@ struct NewHealthRecordView: View {
                         ForEach(draft.attachments) { attachment in
                             AttachmentDraftThumbnail(
                                 attachment: attachment,
+                                displayName: draft.displayName(for: attachment),
                                 onDelete: {
                                     draft.removeAttachment(id: attachment.id)
                                 }
@@ -145,7 +148,7 @@ struct NewHealthRecordView: View {
                     focusedField = nil
                     isShowingScanner = true
                 } label: {
-                    Label("扫描纸质记录", systemImage: "doc.viewfinder")
+                    Label("Scan Paper Document", systemImage: "doc.viewfinder")
                 }
             }
 
@@ -154,26 +157,31 @@ struct NewHealthRecordView: View {
                 maxSelectionCount: 20,
                 matching: .images
             ) {
-                Label("添加照片或医学影像", systemImage: "photo.on.rectangle.angled")
+                Label("Add Photos or Medical Images", systemImage: "photo.on.rectangle.angled")
             }
 
             if isRecognizing {
                 HStack(spacing: 12) {
                     ProgressView()
-                    Text("正在本机识别…")
+                    Text("Recognizing on device…")
                         .foregroundStyle(.secondary)
                 }
             }
         } header: {
             HStack {
-                Text("资料与影像")
+                Text("Documents & Images")
                 Spacer()
                 if !draft.attachments.isEmpty {
-                    Text("\(draft.attachments.count) 项")
+                    Text("\(draft.attachments.count) items")
                 }
             }
         } footer: {
-            Text("病历照片、胸片和眼底图都会保留原图；OCR 仅用于辅助填写。")
+            Text(
+                """
+                Original images of reports, X-rays, and fundus photos are always kept. \
+                OCR only helps fill empty fields.
+                """
+            )
         }
     }
 
