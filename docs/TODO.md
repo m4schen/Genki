@@ -15,14 +15,8 @@ The single backlog for humans and agents (D-011), kept single-language English a
 
 Complete: T-001, T-002, T-003, T-004, T-019, T-020 and T-027 are in **Done**.
 
-## M1 Data safety (plus pulled-forward governance & I18N)
+## M1 Data safety
 
-- [~] @antigravity **T-043** Bilingual documentation mirrors (`README.md`/`README.zh-CN.md`, `docs/en/` ↔ `docs/zh-CN/`), OSS/privacy templates, and CI gates (`check_docs_sync.py`, `check_i18n.py`, `check_guardrails.py`) · P1 · F8.5, F8.6 · D-028, D-034
-  - Done when: all mirrored docs exist in `en` and `zh-CN`, GitHub templates and `CONTRIBUTING`/`PRIVACY`/`SECURITY` are checked in, and the three CI gate scripts pass locally and are wired into `.github/workflows/ci.yml`.
-- [~] @antigravity **T-044** Lower minimum deployment target to iOS/iPadOS 26.0 · P1 · F8.1 · D-033
-  - Done when: `IPHONEOS_DEPLOYMENT_TARGET = 26.0` in `Genki.xcodeproj`, `scripts/ci_simulator.py` uses `MINIMUM_IOS = (26, 0)`, and build + tests pass with warnings as errors.
-- [~] @antigravity **T-011** Pulled forward from M3: Migrate UI to English source language with `zh-Hans` String Catalogs (`Localizable.xcstrings`, `InfoPlist.xcstrings`), fix measured I18N traps, and add locale-aware DEBUG demo data · P1 · F8.2, F9.1 · D-029, D-030
-  - Done when: every user-facing string and permission prompt is in `Localizable.xcstrings` / `InfoPlist.xcstrings` (`en` source, 100% `zh-Hans` coverage verified by `check_i18n.py`); `DetailRow`/`DetailBlock` use `LocalizedStringResource`; default attachment names render dynamically without baking localized text into SwiftData; `OCRService.pageSeparator` is language-neutral; `sourceLanguageCode` uses full BCP-47 tags; `DemoDataSeeder` supports `en` and `zh-Hans` fictional datasets (tested); iPhone and iPad screenshots are verified in both languages.
 - [ ] **T-007** Add `VersionedSchema` V1 and a `SchemaMigrationPlan` · P0 · F6.5 · D-007
   - Done when: a test opens a V1 store through the plan. (The recoverable error screen already shipped as T-041.)
 - [ ] **T-021** Add `com.apple.developer.default-data-protection = NSFileProtectionComplete` · P1 · F6.2 · D-012
@@ -126,3 +120,6 @@ Add questions here as `Q-n`, with the feature ID. (Q-1 and Q-2 were settled in D
   - Proof (PR #4): run 42342747562 green on all steps (lint, simulator, build + test with warnings as errors, CRAP); run 42345387043 red on the deliberate `CIRedCheckTests` failure only (commit 4de43bc, reverted).
   - First run failed: `xcodebuild` found no simulator by name although iPhone 17 on iOS 26.5 existed (inferred: the simulator service hadn't started). `scripts/ci_simulator.py` now runs `simctl` first and passes an exact UDID.
 - [x] **T-040** Add USE_CASES.md, ARCHITECTURE.md (Mermaid diagrams) and the docs index for human readers · c8b56da
+- [x] **T-043** Bilingual documentation mirrors (`README.md`/`README.zh-CN.md`, `docs/en/` ↔ `docs/zh-CN/`), OSS/privacy templates, and CI gates (`check_docs_sync.py`, `check_i18n.py`, `check_guardrails.py`) · P1 · F8.5, F8.6 · D-028, D-034 · 8f1eb45, e599cc1
+- [x] **T-044** Lower minimum deployment target to iOS/iPadOS 26.0 · P1 · F8.1 · D-033 · 71a2c03
+- [x] **T-011** Pulled forward from M3: Migrate UI to English source language with `zh-Hans` String Catalogs (`Localizable.xcstrings`, `InfoPlist.xcstrings`), fix measured I18N traps, and add locale-aware DEBUG demo data · P1 · F8.2, F9.1 · D-029, D-030 · e599cc1
