@@ -233,3 +233,9 @@ Template:
   - Time-box T-006 (`muter`) as a compatibility spike against Xcode 26+, Swift Testing, and file-system-synchronized groups; if incompatible or impractically slow on simulator targets, adopt a local `GenkiCore` Swift Package or lightweight targeted mutation runner via a new decision.
 - Why: Automating privacy/network non-negotiables prevents accidental regressions; `muter` compatibility with Swift Testing and Xcode 26 synchronized groups is unverified.
 - Consequences: CI gains a fast static gate before building; T-006 won't stall M1–M2 on incompatible third-party tooling.
+
+## D-035 No agent self-acceptance; clean-context independent PR review
+- Date: 2026-11-30 · Status: accepted
+- Decision: An agent that authored a non-trivial change must not self-approve it for PR or merge. Before asking the human to push or open a PR (D-010), launch a fresh, read-only clean-context review agent with no author conversation history, supplying only `AGENTS.md` (non-negotiables, 6-point review checklist, DoD), the relevant `docs/TODO.md` `Done when` criteria, and `git diff main...HEAD` (plus test/screenshot evidence). Findings use `Blocker / Major / Minor / Pass` with `file:line` evidence. Cap fix-and-recheck iterations at 2 rounds and escalate unresolved disagreements to the human. Purely trivial single-line typo edits may skip with `skip: trivial`. Also extend `scripts/check_guardrails.py` to reject committed signing/secret/database files and provide `scripts/verify.sh` as a single local verification entry point.
+- Why: Author agents carry confirmation bias and writing context that can mask faulty assumptions, weak tests, or subtle guardrail/I18N gaps. Independent review complements—and never replaces—human approval (D-010).
+- Consequences: Every non-trivial agent-authored branch undergoes an independent clean-context audit before PR approval; PRs record the review verdict and resolved findings.

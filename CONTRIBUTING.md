@@ -31,7 +31,14 @@ Please respect these hard boundaries in every contribution:
 
 ## Required local checks
 
-Run all blocking quality gates before opening a PR:
+Run `scripts/verify.sh` (or `scripts/verify.sh --fast` for static checks + lint only) before opening a PR. Agent-authored non-trivial PRs must also pass a clean-context independent review (D-035).
+
+```bash
+scripts/verify.sh --fast
+scripts/verify.sh
+```
+
+Under the hood, `scripts/verify.sh` runs:
 
 ```bash
 python3 scripts/check_guardrails.py

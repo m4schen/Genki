@@ -31,6 +31,15 @@
 
 ## 提交 PR 前必跑门禁
 
+提交 PR 前请运行 `scripts/verify.sh`（仅跑秒级静态检查与 Lint 可用 `scripts/verify.sh --fast`）。由 Agent 编写的非琐碎 PR 还必须先通过干净上下文独立审查（D-035）。
+
+```bash
+scripts/verify.sh --fast
+scripts/verify.sh
+```
+
+`scripts/verify.sh` 依次执行以下门禁：
+
 ```bash
 python3 scripts/check_guardrails.py
 python3 scripts/check_docs_sync.py

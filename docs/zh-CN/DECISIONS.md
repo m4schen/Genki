@@ -233,3 +233,9 @@
   - 将 T-006（`muter`）限定为针对 Xcode 26+、Swift Testing 与文件系统同步组的限时兼容性 Spike；若不兼容或在模拟器上耗时不可接受，则通过新决策改为抽取本地 `GenkiCore` Swift Package 或采用轻量定向变异脚本。
 - Why: 将隐私与零网络红线自动化能杜绝无意回退；`muter` 对 Swift Testing 与 Xcode 26 同步组的兼容性尚未验证。
 - Consequences: CI 在编译前增加毫秒级静态拦截；T-006 不会因工具链兼容问题拖住 M1–M2 进度。
+
+## D-035 禁止 Agent 自我验收，PR 须经干净上下文独立审查
+- Date: 2026-11-30 · Status: accepted
+- Decision: 编写非琐碎改动的 Agent 禁止自我验收通过。在提请人类批准 push 或发起 PR 之前（D-010），必须派发一个不继承编写上下文的全新只读审查 Agent，仅提供 `AGENTS.md`（7 条红线、6 点审查清单、DoD）、`docs/TODO.md` 中对应任务的 `Done when` 条件以及 `git diff main...HEAD`（附测试与截图证据）。审查结论按 `Blocker / Major / Minor / Pass` 分级并附 `file:line` 证据；修复-复审最多 2 轮，仍有分歧直接升级给人类拍板。仅修改单行错别字等纯琐碎改动可标注 `skip: trivial`。同时扩展 `scripts/check_guardrails.py` 拦截误提交的签名/密钥/数据库文件，并提供 `scripts/verify.sh` 作为统一本地自检入口。
+- Why: 作者 Agent 带有编写意图与确认偏误，容易忽略前提错误、弱测试或隐蔽的隐私与双语疏漏；独立审查作为第一道防线补充（且绝不替代）人类最终审批（D-010）。
+- Consequences: 所有非琐碎 Agent 特性分支在提请开 PR 前均须经过干净上下文独立审计，PR 模板同步记录审查结论与整改项。

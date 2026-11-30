@@ -56,6 +56,7 @@ The two stacks share principle names. ub-mode is the reduced set. This repo does
 | Design direction | Starting M4, or a new visual area | Build 2–3 distinct clickable mockups of the list, record and add-record screens → the human picks one → write `docs/{en,zh-CN}/DESIGN.md` + `Genki/DesignSystem/` → rebuild each screen with Visual parity (D-025) |
 | Visual parity | Matching a design or screenshot | Simulator screenshot before → change → screenshot after on iPhone and iPad → compare |
 | Prototype | Exploring an idea | Throwaway branch, no gates. Then delete it or rebuild it through Feature |
+| PR review | Before requesting push / PR on non-trivial work | Spawn a fresh, read-only clean-context reviewer with only `AGENTS.md`, `TODO.md` `Done when`, and `git diff main...HEAD` → audit the 6-point checklist → fix `Blocker`/`Major` findings (max 2 rounds; escalate disagreements) → attach review summary to report (D-035) |
 | Pause safely | Stopping mid-task | Leave the tree building. Update the `TODO.md` item with what is done, what is left, and the next command |
 
 ### Phase 1: First make it work
@@ -105,6 +106,14 @@ The two stacks share principle names. ub-mode is the reduced set. This repo does
 - **Keep a Log.** Your final report lists what you did, why, and the evidence. Commit messages carry the same three things.
 - **Guard the Context Window.** Send broad searches to subagents and keep only their summaries. Never delegate the playbook itself. Verify what a subagent says it did before you repeat it.
 - **Worktree Cleanup.** Remove worktrees and branches you created once they are merged or abandoned. Uncommitted work waits for a human decision.
+- **Independent Review (D-035).** **[Genki]** An author agent must never self-approve a non-trivial branch. Before asking the human to push or open a PR, spawn a fresh, read-only clean-context review agent (with zero author conversation history) given only `AGENTS.md`, the relevant `docs/TODO.md` `Done when` items, and `git diff main...HEAD` (plus test/screenshot evidence). The reviewer audits 6 mandatory checks and reports `Blocker / Major / Minor / Pass` with `file:line` evidence:
+  1. *Privacy & non-negotiables:* no network calls, unredacted logs, committed secrets/databases, lingering plaintext temp files, or diagnostic copy.
+  2. *Data safety:* schema changes ship with migrations and tests; destructive/restore flows confirm and preserve user data idempotently.
+  3. *Test honesty:* tests verify user-visible behavior and would fail if core logic regressed.
+  4. *Bilingual & I18N quality:* EN/ZH mirrors agree semantically; UI copy is natural in both languages and matches `docs/GLOSSARY.md`.
+  5. *Architecture & boundaries:* no business logic in `View.body`; no `try!`, silent catches, or gate bypasses.
+  6. *`Done when` verification:* every `docs/TODO.md` criterion is backed by measured evidence.
+  Cap fix-and-recheck iterations at 2 rounds; escalate unresolved disagreements to the human. Trivial single-line typo edits may skip with `skip: trivial`.
 - **Commit, then push.** **[Genki]** Commit to a feature branch after each verified unit, without asking. Follow Conventional Commits: `type(scope): summary (T-xxx)` (e.g., `feat(i18n): migrate UI to English source with zh-Hans catalog (T-011)`), with Why, What, and Proof in the body for non-trivial commits (D-034). Never commit directly to `main`, which changes only through PRs. Pushing, opening PRs, merging, tagging and releasing need explicit human approval (D-010). This overrides ub-mode's "push to the main line".
 
 ## Definition of done
@@ -112,6 +121,7 @@ The two stacks share principle names. ub-mode is the reduced set. This repo does
 - [ ] Every blocking gate in the table above passes. Every non-blocking gate passed, or the report names it as "not run" with the reason.
 - [ ] New behavior has a test that failed before the change.
 - [ ] UI changes were run in the simulator on iPhone and on iPad (and checked in both `en` and `zh-Hans` when text changed), with screenshots verified. If the layout changed, also check the largest Dynamic Type size and dark mode.
+- [ ] For non-trivial changes, an independent clean-context read-only review agent audited `git diff main...HEAD` against the 6-point checklist, and all `Blocker`/`Major` findings are resolved or escalated (D-035).
 - [ ] CI is green on the PR.
 - [ ] `docs/TODO.md` item set to `[x]` with the commit hash. Both `docs/en/FEATURE_MAP.md` and `docs/zh-CN/FEATURE_MAP.md` updated. Both `docs/en/DECISIONS.md` and `docs/zh-CN/DECISIONS.md` updated if a decision was made.
 - [ ] If a use-case flow or a diagrammed design changed, both `en` and `zh-CN` mirrors of `USE_CASES.md` or `ARCHITECTURE.md` are updated in the same PR.
@@ -122,6 +132,10 @@ The two stacks share principle names. ub-mode is the reduced set. This repo does
 If `xcodebuild` reports "requires Xcode, but active developer directory … is a command line tools instance", run `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`, or run `sudo xcode-select -s /Applications/Xcode.app` once.
 
 ```bash
+# One-command local verification (--fast skips xcodebuild and CRAP)
+scripts/verify.sh --fast
+scripts/verify.sh
+
 # Build (verified working)
 xcodebuild -project Genki.xcodeproj -scheme Genki \
   -destination 'platform=iOS Simulator,name=iPhone 17' build | xcbeautify
@@ -176,7 +190,8 @@ The document scanner needs a real device camera. Photo import and manual entry w
 | `Genki/String+Trimmed.swift`, `Genki/Binding+IsPresenting.swift` | Small shared helpers |
 | `GenkiTests/` | Swift Testing unit tests; `TestStore` gives each test an in-memory store |
 | `scripts/crap.sh`, `scripts/crap.py` | The CRAP gate |
-| `scripts/check_guardrails.py`, `scripts/check_docs_sync.py`, `scripts/check_i18n.py` | CI gates for privacy/network guardrails, bilingual doc parity, and I18N coverage |
+| `scripts/check_guardrails.py`, `scripts/check_docs_sync.py`, `scripts/check_i18n.py` | CI gates for privacy/network/file guardrails, bilingual doc parity, and I18N coverage |
+| `scripts/verify.sh` | Unified local verification runner (`--fast` or full) |
 | `.github/workflows/ci.yml`, `scripts/ci_simulator.py` | CI pipeline and simulator selector |
 | `Genki/DesignSystem/` | Starting in M4: color, type and spacing tokens, and shared components (T-029) |
 

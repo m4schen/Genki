@@ -9,6 +9,6 @@
 - **Design work (M4).** Present design directions as clickable mockups the human can open, such as an Artifact, not as prose descriptions.
 - **Plan mode first** for SwiftData model or migration changes, anything near backup/transfer formats, and any change that touches more than three files.
 - **Prove UI changes yourself.** Build, launch in the iOS Simulator, and take a screenshot. Do not ask the human to check something you can check.
-- **Subagents.** Use `Explore` for broad code searches. Code-writing subagents work in their own worktree. Verify a subagent's claims before you report them.
+- **Subagents.** Use `Explore` for broad code searches. Code-writing subagents work in their own worktree. Before asking the human to push or open a non-trivial PR, launch a fresh read-only clean-context reviewer subagent (without author history) to audit `git diff main...HEAD` against `AGENTS.md` and `docs/TODO.md`, and include its verdict in the final report (D-035). Verify a subagent's claims before you report them.
 - **Memory.** Project decisions go in `docs/en/DECISIONS.md` (and its `docs/zh-CN/DECISIONS.md` mirror), not in Claude memory. Memory is only for preferences about how this human likes to work.
 - **Task list.** Keep the session task list in sync with the `docs/TODO.md` item you are working on.

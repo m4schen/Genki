@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Static privacy, network, and logging guardrails for Genki (D-034).
+"""Static privacy, network, logging, and file-hygiene guardrails for Genki (D-034, D-035).
 
-Enforces non-negotiables 1, 2, 5 and Swift type discipline under `Genki/`:
-- No CloudKit or HealthKit imports (v1 boundary, non-negotiable 2)
-- No networking APIs (URLSession, URLRequest, NWConnection, etc.; non-negotiable 1)
-- No `print`, `debugPrint`, `dump`, or `NSLog` (non-negotiable 5)
-- Any `Logger` interpolation must mark values `privacy: .private` (non-negotiable 5)
+Enforces non-negotiables 1, 2, 4, 5, D-021, and Swift type discipline:
+- No CloudKit or HealthKit imports under `Genki/` (v1 boundary, non-negotiable 2)
+- No networking APIs under `Genki/` (URLSession, URLRequest, NWConnection, etc.; non-negotiable 1)
+- No `print`, `debugPrint`, `dump`, or `NSLog` under `Genki/` (non-negotiable 5)
+- Any `Logger` interpolation under `Genki/` must mark values `privacy: .private` (non-negotiable 5)
 - `GenkiStore.swift` keeps `cloudKitDatabase: .none` (D-001)
 - No `try!` in app sources (`AGENTS.md` Type System Discipline)
+- No signing material, secrets, or raw database files checked into the repository (D-021, non-negotiable 4)
 """
 
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -29,6 +31,22 @@ FORBIDDEN_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"(?<![.\w])(?:print|debugPrint|dump|NSLog)\s*\("), "Console printing is forbidden in Genki/ (non-negotiable 5)"),
     (re.compile(r"\btry!"), "`try!` is forbidden outside tests and previews (AGENTS.md)"),
 ]
+
+FORBIDDEN_FILE_SUFFIXES: dict[str, str] = {
+    ".p12": "Signing certificate/key must never be committed (D-021)",
+    ".cer": "Signing certificate must never be committed (D-021)",
+    ".pem": "Private key/certificate must never be committed (D-021)",
+    ".p8": "App Store Connect / APNs key must never be committed (D-021)",
+    ".mobileprovision": "Provisioning profile must never be committed (D-021)",
+    ".jks": "Keystore file must never be committed (D-021)",
+    ".keystore": "Keystore file must never be committed (D-021)",
+    ".sqlite": "Raw database file must never be committed (non-negotiable 4)",
+    ".sqlite3": "Raw database file must never be committed (non-negotiable 4)",
+    ".store": "SwiftData store file must never be committed (non-negotiable 4)",
+    ".store-shm": "SwiftData store file must never be committed (non-negotiable 4)",
+    ".store-wal": "SwiftData store file must never be committed (non-negotiable 4)",
+    ".db": "Raw database file must never be committed (non-negotiable 4)",
+}
 
 LOGGER_CALL_RE = re.compile(
     r"\.\s*(?:log|trace|debug|info|notice|warning|error|critical|fault)\s*\(([^)]*)\)"
@@ -92,11 +110,49 @@ def check_file(path: Path, errors: list[str]) -> None:
                     )
 
 
+def candidate_repo_files() -> list[Path]:
+    """Return tracked and non-ignored untracked files via git, falling back to rglob."""
+    result = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode == 0:
+        return [ROOT / line for line in result.stdout.splitlines() if line.strip()]
+
+    ignored_dirs = {".git", "DerivedData", ".build", ".venv", "xcuserdata"}
+    files: list[Path] = []
+    for path in ROOT.rglob("*"):
+        if path.is_file() and not (ignored_dirs & set(path.parts)):
+            files.append(path)
+    return files
+
+
+def check_forbidden_files(errors: list[str]) -> int:
+    files = candidate_repo_files()
+    for path in files:
+        if not path.exists():
+            continue
+        rel = path.relative_to(ROOT)
+        name = path.name
+        if name == ".env" or name.startswith(".env."):
+            errors.append(f"{rel}: Environment secret file must never be committed (D-021)")
+            continue
+        suffix = path.suffix.lower()
+        if suffix in FORBIDDEN_FILE_SUFFIXES:
+            errors.append(f"{rel}: {FORBIDDEN_FILE_SUFFIXES[suffix]}")
+    return len(files)
+
+
 def main() -> int:
     errors: list[str] = []
     swift_files = sorted(APP_DIR.rglob("*.swift"))
     for path in swift_files:
         check_file(path, errors)
+
+    checked_repo_files = check_forbidden_files(errors)
 
     store_file = APP_DIR / "GenkiStore.swift"
     if not store_file.exists():
@@ -112,7 +168,9 @@ def main() -> int:
             print(f"  - {err}")
         return 1
 
-    print(f"Guardrails check PASSED ({len(swift_files)} Swift files verified).")
+    print(
+        f"Guardrails check PASSED ({len(swift_files)} Swift files, {checked_repo_files} repo files verified)."
+    )
     return 0
 
 
