@@ -93,14 +93,23 @@ nonisolated enum HealthFieldExtractor {
 
     // MARK: Rules
 
+    /// Returns the first non-empty match whose captured line does not start
+    /// with another known field label (T-042a).
     private static func firstValue(
         in text: String,
         matching pattern: Regex<(Substring, Substring)>
     ) -> String? {
-        guard let match = text.firstMatch(of: pattern) else { return nil }
+        for match in text.matches(of: pattern) {
+            let value = String(match.1).trimmed
+            guard !value.isEmpty else { continue }
 
-        let value = String(match.1).trimmed
-        return value.isEmpty ? nil : value
+            let lineRemainder = text[match.1.startIndex...].prefix { $0 != "\n" }
+            if lineRemainder.firstMatch(of: FieldPattern.knownLabelPrefix) != nil {
+                continue
+            }
+            return value
+        }
+        return nil
     }
 
     /// A checkup report usually also contains the word "检查报告", so the
@@ -112,12 +121,13 @@ nonisolated enum HealthFieldExtractor {
     }
 
     private static func reportDate(in text: String) -> Date? {
+        let normalized = normalizeFullWidthDateCharacters(in: text)
         // Captures year, month and day. The regex literal is checked by the
         // compiler, like the patterns in `FieldPattern`.
         let reportDate = #/(?:就诊日期|检查日期|体检日期|报告日期|日期)\s*[:：]?\s*(20\d{2})[年./-](\d{1,2})[月./-](\d{1,2})/#
 
         guard
-            let match = text.firstMatch(of: reportDate),
+            let match = normalized.firstMatch(of: reportDate),
             let year = Int(match.1),
             let month = Int(match.2),
             let day = Int(match.3)
@@ -126,6 +136,26 @@ nonisolated enum HealthFieldExtractor {
         }
 
         return validDate(year: year, month: month, day: day)
+    }
+
+    /// Converts full-width digits and date separators (`０–９`, `－`, `．`, `／`)
+    /// emitted by OCR into ASCII equivalents (T-042b).
+    private static func normalizeFullWidthDateCharacters(in text: String) -> String {
+        let scalars = text.unicodeScalars.map { scalar -> UnicodeScalar in
+            switch scalar.value {
+            case 0xFF10...0xFF19:
+                return UnicodeScalar(scalar.value - 0xFEE0) ?? scalar
+            case 0xFF0D:
+                return "-"
+            case 0xFF0E:
+                return "."
+            case 0xFF0F:
+                return "/"
+            default:
+                return scalar
+            }
+        }
+        return String(String.UnicodeScalarView(scalars))
     }
 
     /// `Calendar` silently rolls an impossible date such as 2026-02-30 over
@@ -158,6 +188,24 @@ nonisolated enum HealthFieldExtractor {
 private nonisolated enum FieldPattern {
     typealias OneCapture = Regex<(Substring, Substring)>
 
+    /// Matches a line starting with any known report label followed by a colon
+    /// or whitespace, preventing empty labels from swallowing the next field (T-042a).
+    static var knownLabelPrefix: Regex<Substring> {
+        #/
+        ^(?:
+            就诊日期|检查日期|体检日期|报告日期|日期|
+            就诊科室|检查科室|科室|
+            医生|医师|检查医师|报告医师|
+            病历号|病案号|门诊号|住院号|报告编号|
+            就诊原因|主诉|
+            诊断结果|临床诊断|初步诊断|检查结论|诊断|结论|印象|
+            检查所见|检查结果|检验结果|体检结果|
+            处方|用药|药品名称|
+            医嘱|医生建议|处理意见|建议
+        )(?:\s*[:：]|\s+)
+        /#
+    }
+
     static var hospitalName: OneCapture {
         #/([^\n]{2,30}(?:医院|卫生院|医疗中心|体检中心))/#
     }
@@ -166,8 +214,10 @@ private nonisolated enum FieldPattern {
         #/(?:就诊科室|检查科室|科室)\s*[:：]?\s*([^\s，,。;；:：]{2,20})/#
     }
 
+    /// Requires a colon or whitespace separator after the doctor label so
+    /// "医生建议：..." is never misread as a doctor name (T-042c).
     static var doctorName: OneCapture {
-        #/(?:医生|医师|检查医师|报告医师)\s*[:：]?\s*([^\s，,。;；:：]{2,12})/#
+        #/(?:医生|医师|检查医师|报告医师)(?:\s*[:：]\s*|\s+)([^\s，,。;；:：]{2,12})/#
     }
 
     static var medicalRecordNumber: OneCapture {

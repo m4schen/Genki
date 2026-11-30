@@ -71,14 +71,44 @@ struct HealthFieldExtractorTests {
         #expect(HealthFieldExtractor.extract(from: "诊断：无").diagnosisOrConclusion == nil)
     }
 
-    /// Pinned on purpose. OCR often splits a label and its value onto two
-    /// lines, so a label alone on its line takes the next line. The flip
-    /// side, where the next line is another label, is tracked as T-042.
+    /// OCR often splits a label and its value onto two lines, so a label alone
+    /// on its line takes the next line — unless that next line is another label (T-042a).
     @Test("A label alone on its line takes the value from the next line")
     func readsValueFromNextLine() {
         let fields = HealthFieldExtractor.extract(from: "诊断：\n急性上呼吸道感染")
 
         #expect(fields.diagnosisOrConclusion == "急性上呼吸道感染")
+    }
+
+    @Test("An empty label does not swallow the following label line (T-042a)")
+    func emptyLabelDoesNotSwallowNextLabel() {
+        let report = """
+        科室：
+        医师：王示例
+        诊断：
+        医嘱：多饮水，注意休息
+        """
+        let fields = HealthFieldExtractor.extract(from: report)
+
+        #expect(fields.department == nil)
+        #expect(fields.doctorName == "王示例")
+        #expect(fields.diagnosisOrConclusion == nil)
+        #expect(fields.doctorAdvice == "多饮水，注意休息")
+    }
+
+    @Test("Doctor advice label is never misread as a doctor name (T-042c)")
+    func doctorAdviceIsNotMisreadAsDoctorName() {
+        let adviceOnly = HealthFieldExtractor.extract(from: "医生建议：多休息，一周后复诊")
+        #expect(adviceOnly.doctorName == nil)
+        #expect(adviceOnly.doctorAdvice == "多休息，一周后复诊")
+
+        let reportWithBoth = """
+        医生建议：多休息
+        医师：王示例
+        """
+        let combined = HealthFieldExtractor.extract(from: reportWithBoth)
+        #expect(combined.doctorName == "王示例")
+        #expect(combined.doctorAdvice == "多休息")
     }
 
     @Test("Several fields come out of one multi-line report")
@@ -144,6 +174,8 @@ struct HealthFieldExtractorTests {
             "体检日期 2026.3.5",
             "报告日期：2026-03-05",
             "日期：2026年03月05",
+            "就诊日期：２０２６年３月５日",
+            "报告日期：２０２６－０３－０５",
         ]
     )
     func parsesDate(text: String) throws {
