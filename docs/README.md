@@ -1,12 +1,12 @@
-# Genki docs
+# Genki Documentation / Genki 文档索引
 
-If you're new here, read these in order:
+Choose your language / 选择阅读语言：
 
-1. [USE_CASES.md](USE_CASES.md): what the app does for the patient (requirements)
-2. [ARCHITECTURE.md](ARCHITECTURE.md): how the code is organized, with diagrams
-3. [FEATURE_MAP.md](FEATURE_MAP.md): every feature's status, v1 scope, and where it lives
-4. [TODO.md](TODO.md): what's being built next, by milestone
-5. [DECISIONS.md](DECISIONS.md): why things are the way they are
-6. [GLOSSARY.md](GLOSSARY.md): the words used in code, docs and UI
+- **English:** [docs/en/README.md](en/README.md)
+- **简体中文:** [docs/zh-CN/README.md](zh-CN/README.md)
 
-Agents (and humans changing code) start at [../AGENTS.md](../AGENTS.md).
+## Shared single-file documents / 共享单语及对照文档
+
+- [TODO.md](TODO.md) — Single backlog by milestone (English SSOT, D-011, D-028) / 里程碑任务看板（英文单一真源）
+- [GLOSSARY.md](GLOSSARY.md) — Domain terms in English, Simplified Chinese, and code / 英、中、代码三栏领域术语表
+- [../AGENTS.md](../AGENTS.md) — Engineering workflow, non-negotiables, and quality gates (English SSOT) / 协作规范、红线与质量门禁

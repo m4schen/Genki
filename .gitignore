@@ -7,16 +7,22 @@ xcuserdata/
 *.xcscmblueprint
 *.xccheckout
 
-# Build output
+# Build and test output
 build/
 DerivedData/
 *.ipa
 *.dSYM.zip
 *.dSYM
+*.xcresult
 
 # Swift Package Manager
 .build/
 .swiftpm/xcode/package.xcworkspace/xcuserdata/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
 
 # Local configuration and signing material
 .env

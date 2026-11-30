@@ -1,0 +1,35 @@
+name: Feature Request / 功能建议
+description: Propose a new feature or improvement / 提出新功能或改进建议
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Privacy Warning / 隐私警示:**
+        > **NEVER include real patient records or identifying health information.**
+        > **请勿附带任何真实病历或个人敏感健康信息。**
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need / 场景与痛点
+      description: What problem does this solve for the patient? / 这能解决患者什么实际问题？
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior / 期望方案
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: local_first
+    attributes:
+      label: Alignment check / 原则核对
+      options:
+        - label: I understand Genki is local-first (no backend servers, no medical diagnosis/interpretation). / 我了解 Genki 坚持本地优先（无后端服务器、不做医学诊断或解读）。
+          required: true
+        - label: I confirm this request contains NO real patient data. / 我确认本建议不含任何真实患者数据。
+          required: true

@@ -1,0 +1,51 @@
+name: Bug Report / 问题反馈
+description: Report a bug in Genki / 反馈 Genki 中的异常或缺陷
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Privacy Warning / 隐私警示:**
+        > **NEVER upload real patient names, medical record numbers, hospital report photos, or any real personal health data.**
+        > **严禁上传真实患者姓名、病历号、医院报告截图或任何真实个人健康信息。** Use fictional data only.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened? / 问题描述
+      description: Describe the bug clearly. / 请清晰描述遇到的问题。
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      placeholder: |
+        1. Open Genki...
+        2. Tap...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior / 预期行为
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Device, OS & App Language / 设备、系统版本与应用语言
+      placeholder: e.g. iPhone 17, iOS 26.5, English / 简体中文
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: privacy_confirm
+    attributes:
+      label: Privacy confirmation / 隐私确认
+      options:
+        - label: I confirm this report contains NO real patient data or real medical images. / 我确认本反馈不含任何真实患者数据或真实医疗图片。
+          required: true
