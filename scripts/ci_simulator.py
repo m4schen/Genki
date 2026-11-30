@@ -3,7 +3,7 @@
 
 CI runner images list simulator devices, but a given Xcode may not see any
 of them. So this script picks the lowest available iOS runtime that is at
-least the app's minimum (26.5), then reuses an iPhone 17 on it or creates
+least the app's minimum (26.0, D-033), then reuses an iPhone 17 on it or creates
 one. If no runtime qualifies, it lists the runtimes it found and fails.
 """
 
@@ -11,7 +11,7 @@ import json
 import subprocess
 import sys
 
-MINIMUM_IOS = (26, 5)
+MINIMUM_IOS = (26, 0)
 DEVICE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
 
 
