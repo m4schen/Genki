@@ -2,7 +2,7 @@
 
 [English](../en/ARCHITECTURE.md) | 简体中文
 
-本文面向人类读者说明 Genki 的代码组织方式，包含四张 Mermaid 图：分层结构、领域模型、采集时序与字段来源状态机（GitHub 原生渲染）。代码设计变动时，必须在同一个 PR 中同步更新 `docs/en/ARCHITECTURE.md` 与 `docs/zh-CN/ARCHITECTURE.md`——过时的架构图比没有图更有害。
+本文面向人类读者说明 Genki 的代码组织方式，包含五张 Mermaid 图：分层结构、领域模型、采集时序、字段来源状态机与 Schema 迁移（GitHub 原生渲染）。代码设计变动时，必须在同一个 PR 中同步更新 `docs/en/ARCHITECTURE.md` 与 `docs/zh-CN/ARCHITECTURE.md`——过时的架构图比没有图更有害。
 
 ## 1. 三层架构：Boundary / Control / Entity
 
@@ -118,7 +118,7 @@ classDiagram
 
 - **`*--` 表示组合关系**：删除一条记录会级联删除其全部附件（`@Relationship(deleteRule: .cascade)`）。
 - **枚举以原始字符串持久化**（D-002）。
-- **图中仅列核心字段**：完整定义见 `Genki/HealthRecord.swift`，术语对照见 [../GLOSSARY.md](../GLOSSARY.md)。
+- **图中仅列核心字段**：完整定义见 `Genki/GenkiSchema.swift`，术语对照见 [../GLOSSARY.md](../GLOSSARY.md)。
 
 ## 3. 采集流程（UC1）
 

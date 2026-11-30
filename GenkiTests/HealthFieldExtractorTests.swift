@@ -96,6 +96,23 @@ struct HealthFieldExtractorTests {
         #expect(fields.doctorAdvice == "多饮水，注意休息")
     }
 
+    @Test("An empty label followed by another alias of the same field still extracts the next line (T-042a)")
+    func emptyLabelBeforeSameFieldAliasExtractsValue() {
+        let report = """
+        科室：
+        就诊科室：普通内科
+        检查结论：
+        临床诊断：急性上呼吸道感染
+        医嘱：
+        医生建议：多休息
+        """
+        let fields = HealthFieldExtractor.extract(from: report)
+
+        #expect(fields.department == "普通内科")
+        #expect(fields.diagnosisOrConclusion == "急性上呼吸道感染")
+        #expect(fields.doctorAdvice == "多休息")
+    }
+
     @Test("Doctor advice label is never misread as a doctor name (T-042c)")
     func doctorAdviceIsNotMisreadAsDoctorName() {
         let adviceOnly = HealthFieldExtractor.extract(from: "医生建议：多休息，一周后复诊")
@@ -176,6 +193,8 @@ struct HealthFieldExtractorTests {
             "日期：2026年03月05",
             "就诊日期：２０２６年３月５日",
             "报告日期：２０２６－０３－０５",
+            "体检日期：２０２６．３．５",
+            "检查日期：２０２６／０３／０５",
         ]
     )
     func parsesDate(text: String) throws {

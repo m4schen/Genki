@@ -94,20 +94,26 @@ nonisolated enum HealthFieldExtractor {
     // MARK: Rules
 
     /// Returns the first non-empty match whose captured line does not start
-    /// with another known field label (T-042a).
+    /// with another known field label (T-042a). When a match is rejected because
+    /// it swallowed a following label line, scanning resumes at `match.1.startIndex`
+    /// so a populated alias on that next line is still matched.
     private static func firstValue(
         in text: String,
         matching pattern: Regex<(Substring, Substring)>
     ) -> String? {
-        for match in text.matches(of: pattern) {
+        var cursor = text.startIndex
+        while cursor < text.endIndex, let match = text[cursor...].firstMatch(of: pattern) {
             let value = String(match.1).trimmed
-            guard !value.isEmpty else { continue }
-
             let lineRemainder = text[match.1.startIndex...].prefix { $0 != "\n" }
-            if lineRemainder.firstMatch(of: FieldPattern.knownLabelPrefix) != nil {
-                continue
+            if !value.isEmpty, lineRemainder.firstMatch(of: FieldPattern.knownLabelPrefix) == nil {
+                return value
             }
-            return value
+
+            let nextStart = match.1.startIndex > match.range.lowerBound
+                ? match.1.startIndex
+                : match.range.upperBound
+            guard nextStart > cursor else { break }
+            cursor = nextStart
         }
         return nil
     }

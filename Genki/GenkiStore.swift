@@ -6,9 +6,13 @@ import SwiftUI
 /// off (D-001), complete lock-screen file protection (T-021, D-012, D-036), and
 /// versioned schema migration enabled (T-007, D-007).
 enum GenkiStore {
+    typealias ProtectionApplier = (URL, FileProtectionType) throws -> Void
+
     static func makeContainer(
         inMemory: Bool = false,
-        storeURL: URL? = nil
+        storeURL: URL? = nil,
+        fileManager: FileManager = .default,
+        applyProtection: ProtectionApplier? = nil
     ) throws -> ModelContainer {
         let schema = Schema(versionedSchema: GenkiSchemaV1.self)
         let configuration: ModelConfiguration
@@ -26,8 +30,12 @@ enum GenkiStore {
             )
         }
 
-        if !inMemory {
-            try applyCompleteFileProtection(toStoreAt: configuration.url)
+        if !configuration.isStoredInMemoryOnly {
+            try applyCompleteFileProtection(
+                toStoreAt: configuration.url,
+                fileManager: fileManager,
+                applyProtection: applyProtection
+            )
         }
 
         let container = try ModelContainer(
@@ -36,8 +44,12 @@ enum GenkiStore {
             configurations: [configuration]
         )
 
-        if !inMemory {
-            try applyCompleteFileProtection(toStoreAt: configuration.url)
+        if !configuration.isStoredInMemoryOnly {
+            try applyCompleteFileProtection(
+                toStoreAt: configuration.url,
+                fileManager: fileManager,
+                applyProtection: applyProtection
+            )
         }
 
         return container
@@ -46,19 +58,42 @@ enum GenkiStore {
     /// Idempotently upgrades the SwiftData store, its WAL/SHM sidecars, and
     /// external-storage attachment blobs to `NSFileProtectionComplete` so stores
     /// created before T-021 also become unreadable while the device is locked (D-012, D-036).
+    ///
+    /// Vanished transient files (`fileNoSuchFile` / `ENOENT`, e.g. a SQLite WAL
+    /// unlinked during checkpoint) are ignored so launch is never trapped on
+    /// `StoreUnavailableView`, while permission or I/O errors still propagate.
     static func applyCompleteFileProtection(
         toStoreAt storeURL: URL,
         fileManager: FileManager = .default,
-        applyProtection: (URL, FileProtectionType) throws -> Void = { url, protection in
-            try FileManager.default.setAttributes(
+        applyProtection: ProtectionApplier? = nil
+    ) throws {
+        let applier: ProtectionApplier = applyProtection ?? { url, protection in
+            try fileManager.setAttributes(
                 [.protectionKey: protection],
                 ofItemAtPath: url.path
             )
         }
-    ) throws {
         for url in storeRelatedURLs(for: storeURL, fileManager: fileManager) {
-            try applyProtection(url, .complete)
+            do {
+                try applier(url, .complete)
+            } catch where isFileMissingError(error) {
+                continue
+            }
         }
+    }
+
+    private static func isFileMissingError(_ error: any Error) -> Bool {
+        if let cocoa = error as? CocoaError, cocoa.code == .fileNoSuchFile {
+            return true
+        }
+        let nsError = error as NSError
+        if nsError.domain == NSCocoaErrorDomain, nsError.code == CocoaError.fileNoSuchFile.rawValue {
+            return true
+        }
+        if nsError.domain == NSPOSIXErrorDomain, nsError.code == Int(POSIXErrorCode.ENOENT.rawValue) {
+            return true
+        }
+        return false
     }
 
     private static func storeRelatedURLs(

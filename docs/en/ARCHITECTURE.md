@@ -2,7 +2,7 @@
 
 English | [简体中文](../zh-CN/ARCHITECTURE.md)
 
-This file explains how Genki's code is organized, for humans first. It holds four diagrams: layers, domain model, the capture flow, and field origin. The diagrams are Mermaid, which GitHub renders. Update both `docs/en/ARCHITECTURE.md` and `docs/zh-CN/ARCHITECTURE.md` in the same PR as the code they describe. A stale diagram is worse than none.
+This file explains how Genki's code is organized, for humans first. It holds five diagrams: layers, domain model, the capture flow, field origin, and schema migration. The diagrams are Mermaid, which GitHub renders. Update both `docs/en/ARCHITECTURE.md` and `docs/zh-CN/ARCHITECTURE.md` in the same PR as the code they describe. A stale diagram is worse than none.
 
 ## 1. Layers: boundary, control, entity
 
@@ -118,7 +118,7 @@ How to read the diagram:
 
 - **`*--` is composition.** Deleting a record deletes its attachments (`@Relationship(deleteRule: .cascade)`).
 - **Enums are stored as raw strings** (D-002).
-- **Only key fields are shown.** The full list is in `Genki/HealthRecord.swift`, and the terms are in [../GLOSSARY.md](../GLOSSARY.md).
+- **Only key fields are shown.** The full list is in `Genki/GenkiSchema.swift`, and the terms are in [../GLOSSARY.md](../GLOSSARY.md).
 
 ## 3. Capture flow (UC1)
 

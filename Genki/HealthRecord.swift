@@ -109,10 +109,6 @@ extension RecordAttachment {
         String(localized: kindValue.title)
     }
 
-    var sourceValue: AttachmentSource {
-        AttachmentSource(rawValue: source) ?? .photoLibrary
-    }
-
     var resolvedDisplayName: String {
         let custom = displayName.trimmed
         return custom.isEmpty ? kindValue.defaultDisplayName(at: sortOrder) : custom
