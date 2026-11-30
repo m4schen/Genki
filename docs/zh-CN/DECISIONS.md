@@ -239,3 +239,15 @@
 - Decision: 编写非琐碎改动的 Agent 禁止自我验收通过。在提请人类批准 push 或发起 PR 之前（D-010），必须派发一个不继承编写上下文的全新只读审查 Agent，仅提供 `AGENTS.md`（7 条红线、6 点审查清单、DoD）、`docs/TODO.md` 中对应任务的 `Done when` 条件以及 `git diff main...HEAD`（附测试与截图证据）。审查结论按 `Blocker / Major / Minor / Pass` 分级并附 `file:line` 证据；修复-复审最多 2 轮，仍有分歧直接升级给人类拍板。仅修改单行错别字等纯琐碎改动可标注 `skip: trivial`。同时扩展 `scripts/check_guardrails.py` 拦截误提交的签名/密钥/数据库文件，并提供 `scripts/verify.sh` 作为统一本地自检入口。
 - Why: 作者 Agent 带有编写意图与确认偏误，容易忽略前提错误、弱测试或隐蔽的隐私与双语疏漏；独立审查作为第一道防线补充（且绝不替代）人类最终审批（D-010）。
 - Consequences: 所有非琐碎 Agent 特性分支在提请开 PR 前均须经过干净上下文独立审计，PR 模板同步记录审查结论与整改项。
+
+## D-036 M1 数据安全实施细节（Schema、既有库加密升级、备份容器与 UI 入口）
+- Date: 2026-11-30 · Status: accepted（落实 D-007、D-012、D-022、D-023、D-031、D-032）
+- Decision:
+  - **Schema V1 兼容性（T-007）**：`GenkiSchemaV1` 与现有 SQLite 表列逐字段完全一致，不事后追加 `@Attribute(.unique)`；原有模型名通过 `typealias` 指向 `GenkiSchemaV1`。
+  - **既有存储文件保护升级（T-021）**：除签入 `Genki.entitlements`（`NSFileProtectionComplete`）外，应用启动时幂等将既有数据库文件（`default.store`、`-wal`、`-shm` 及外部附件目录）升级为 `.complete`。
+  - **备份容器封装（T-014）**：明文导出使用原生 `Compression` 框架生成标准 `.zip`（`manifest.json`/`records.json` 用 `DEFLATE`，二进制 `assets/*` 用 `STORE`；解压同时兼容 `STORE`/`DEFLATE`，校验 CRC-32、拦截 Zip Slip 路径穿越并限制 JSON 元数据上限）。加密导出（`.genkibackup`）使用 Apple Encrypted Archive（`hkdf_sha256_aesctr_hmac__scrypt__none`，已在 iOS SDK 实测存在）包裹同一份 `.zip`。恢复按文件魔数（`AEA1` / `PK\x03\x04`）识别格式。
+  - **传输模型 v1 完备性（T-014）**：冻结 `schemaVersion = 1` 前，为 `HealthRecordTransferRecord` 补齐 `followUpDate: Date?`、`isDemo: Bool`、`attachments: [HealthMediaAttachmentMetadata]`（含 `sortOrder`/`source`/`displayName`），补充 `HealthRecordFieldIdentifier.medicalRecordNumber` 与无损 1:1 `AttachmentKind` 映射；时间戳统一 ISO-8601 毫秒精度。
+  - **密码策略与 UI 入口（T-014）**：加密导出要求密码至少 8 位、两次一致并明示忘记密码不可找回。在 M3 建设设置页之前，备份与恢复放在首页右上角 `...` 菜单中（空库时禁用导出，恢复始终可用），同时注册 `.genkibackup` UTType 支持从系统“文件”App 直接点开恢复。
+- Why: 用 AEA 包裹同一份标准 ZIP 避免维护两套目录打包器，且 macOS 原生 `aa` 命令可离线解密出通用 ZIP；启动升级既有文件确保老安装也受锁屏保护；暂不提前造设置页可让 M1 保持聚焦。
+- Consequences: M3（T-024）新增设置页时，将把备份与恢复整合进设置页并与可选应用锁并列。
+

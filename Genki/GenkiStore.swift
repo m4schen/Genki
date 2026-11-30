@@ -2,20 +2,33 @@ import SwiftData
 import SwiftUI
 
 /// Where the archive lives: one SwiftData store on the device, with CloudKit
-/// off (D-001). The app and the tests both open it through here, so they use
-/// the same schema.
+/// off (D-001) and versioned schema migration enabled (T-007, D-007).
+/// The app and the tests both open it through here, so they use the same schema.
 enum GenkiStore {
-    static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
-        let schema = Schema([
-            HealthRecord.self,
-            RecordAttachment.self,
-        ])
-        let configuration = ModelConfiguration(
-            schema: schema,
-            isStoredInMemoryOnly: inMemory,
-            cloudKitDatabase: .none
+    static func makeContainer(
+        inMemory: Bool = false,
+        storeURL: URL? = nil
+    ) throws -> ModelContainer {
+        let schema = Schema(versionedSchema: GenkiSchemaV1.self)
+        let configuration: ModelConfiguration
+        if let storeURL {
+            configuration = ModelConfiguration(
+                schema: schema,
+                url: storeURL,
+                cloudKitDatabase: .none
+            )
+        } else {
+            configuration = ModelConfiguration(
+                schema: schema,
+                isStoredInMemoryOnly: inMemory,
+                cloudKitDatabase: .none
+            )
+        }
+        return try ModelContainer(
+            for: schema,
+            migrationPlan: GenkiSchemaMigrationPlan.self,
+            configurations: [configuration]
         )
-        return try ModelContainer(for: schema, configurations: [configuration])
     }
 }
 

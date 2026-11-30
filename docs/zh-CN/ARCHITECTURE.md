@@ -176,12 +176,24 @@ mutating func suggest(_ suggestion: Value?)  // 仅当 origin == .defaultValue �
 
 表单绑定全部经由 `setByUser`，OCR 全部经由 `suggest`。`RecordDraftTests` 覆盖每条状态转移；人工变异测试（移除 origin 检查）会让其中 4 个测试直接失败。
 
+## 5. Schema 版本管理与迁移（T-007）
+
+既有数据库保存着真实患者记录（红线 #3、D-007）。`GenkiStore` 始终通过 `GenkiSchemaMigrationPlan` 从 `GenkiSchemaV1`（`1.0.0`）打开 SwiftData 存储，其持久化列定义与早期未版本化存储逐字段一致（D-036）。未来调整模型时，只追加 `GenkiSchemaV2` 与对应 `MigrationStage`，永不改动 `GenkiSchemaV1`。
+
+```mermaid
+flowchart LR
+  Launch[应用启动] --> Protect["将数据库文件升级为<br/>.complete 保护级别 (T-021)"]
+  Protect --> Open["GenkiStore.makeContainer<br/>(GenkiSchemaV1 + MigrationPlan)"]
+  Open -->|成功| App[ContentView]
+  Open -->|失败| Recover["StoreUnavailableView<br/>(不触碰磁盘数据)"]
+  V1["GenkiSchemaV1 (1.0.0)<br/>HealthRecord, RecordAttachment"] -.->|未来 MigrationStage| V2["GenkiSchemaV2 (未来版本)"]
+```
+
 ## 何时新增架构图
 
 仅当某项设计风险较高或难以回退时，在动手写代码前先补图：
 
 - 备份格式与恢复流程（T-014）
-- Schema 迁移流程（T-007）
 - 应用锁状态机（T-024）
 
 其余细节交由代码、测试与 [../../AGENTS.md](../../AGENTS.md) 承载。

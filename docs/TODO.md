@@ -17,15 +17,15 @@ Complete: T-001, T-002, T-003, T-004, T-019, T-020 and T-027 are in **Done**.
 
 ## M1 Data safety
 
-- [ ] **T-007** Add `VersionedSchema` V1 and a `SchemaMigrationPlan` · P0 · F6.5 · D-007
+- [~] @antigravity **T-007** Add `VersionedSchema` V1 and a `SchemaMigrationPlan` · P0 · F6.5 · D-007, D-036
   - Done when: a test opens a V1 store through the plan. (The recoverable error screen already shipped as T-041.)
-- [ ] **T-021** Add `com.apple.developer.default-data-protection = NSFileProtectionComplete` · P1 · F6.2 · D-012
-  - Done when: an entitlements file is checked in, and a check on a device shows the store file's `FileProtectionType` is `.complete`.
-- [ ] **T-014** Backup export and restore · P0 · F6.4, F7.1 · D-022, D-023, D-031, D-032
-  - Done when: `HealthRecordTransfer` includes `medicalRecordNumber`, `followUpDate`, and attachment `sortOrder`/`source`/`displayName` before freezing v1; `manifest.json` hashes both `records.json` and every asset; plain export writes a standard `.zip` (built with `Compression`) with warning and encrypted export uses Apple Encrypted Archive (`.genkibackup`); temporary files use `.completeFileProtection` and are deleted via `defer`; export → delete → restore round-trips demo records with matching hashes; restoring twice creates no duplicates; conflict resolution (D-031 Q-1) and corrupt-asset fail-closed + rescue (D-031 Q-2) are unit-tested; backup/restore diagrams are added to `ARCHITECTURE.md`.
+- [~] @antigravity **T-021** Add `com.apple.developer.default-data-protection = NSFileProtectionComplete` · P1 · F6.2 · D-012, D-036
+  - Done when: an entitlements file is checked in, startup upgrades existing store files to `.complete`, and a check on a device shows the store file's `FileProtectionType` is `.complete`.
+- [ ] **T-014** Backup export and restore · P0 · F6.4, F7.1 · D-022, D-023, D-031, D-032, D-036
+  - Done when: `HealthRecordTransfer` includes `medicalRecordNumber`, `followUpDate`, `isDemo`, and `attachments` (`sortOrder`/`source`/`displayName`) before freezing v1; `manifest.json` hashes both `records.json` and every asset; plain export writes a standard `.zip` (built with `Compression`, DEFLATE for JSON and STORE for assets) with warning and encrypted export wraps that `.zip` in Apple Encrypted Archive (`.genkibackup`, ≥8-char password + confirm); temporary files use `.completeFileProtection` and are deleted via `defer`; export → delete → restore round-trips demo records with matching hashes; restoring twice creates no duplicates; conflict resolution (D-031 Q-1) and corrupt-asset fail-closed + rescue (D-031 Q-2) are unit-tested; Home `...` menu and `.genkibackup` UTType open-in are wired; backup/restore diagrams are added to `ARCHITECTURE.md`.
 - [ ] **T-005** Set up the duplication gate (PMD CPD, Swift, 50 tokens) · P2 · F8.5
   - Done when: one command reports clones and the repo has none above the threshold. (The duplicate `String.trimmed` it would have caught was already merged into `String+Trimmed.swift`, 5c1231f.)
-- [ ] **T-042** Improve OCR field extraction, found while pinning it (T-002) · P2 · F3.2 · UC1
+- [~] @antigravity **T-042** Improve OCR field extraction, found while pinning it (T-002) · P2 · F3.2 · UC1
   - (a) A label alone on its line takes the next line as its value, even when that line is another label (pinned in `readsValueFromNextLine`).
   - (b) Full-width digits in dates ("２０２６年３月５日") aren't parsed.
   - (c) Inferred, untested: "医生建议：…" may also be read as a doctor name.

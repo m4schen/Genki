@@ -176,12 +176,24 @@ mutating func suggest(_ suggestion: Value?)  // writes only while origin == .def
 
 The form binds every field through `setByUser`, and OCR goes through `suggest`. `RecordDraftTests` covers each transition. A hand mutation test (removing the origin check) made 4 of those tests fail.
 
+## 5. Schema versioning and migration (T-007)
+
+Existing stores hold real patient records (non-negotiable 3, D-007). `GenkiStore` always opens the SwiftData store through `GenkiSchemaMigrationPlan` starting at `GenkiSchemaV1` (`1.0.0`), whose stored columns match the original unversioned store byte-for-byte (D-036). Future schema changes append `GenkiSchemaV2` and a `MigrationStage` without mutating `GenkiSchemaV1`.
+
+```mermaid
+flowchart LR
+  Launch[App launch] --> Protect["Upgrade store files to<br/>.complete protection (T-021)"]
+  Protect --> Open["GenkiStore.makeContainer<br/>(GenkiSchemaV1 + MigrationPlan)"]
+  Open -->|success| App[ContentView]
+  Open -->|failure| Recover["StoreUnavailableView<br/>(data untouched on disk)"]
+  V1["GenkiSchemaV1 (1.0.0)<br/>HealthRecord, RecordAttachment"] -.->|future MigrationStage| V2["GenkiSchemaV2 (future)"]
+```
+
 ## When to add a diagram
 
 Only when a design is risky or hard to undo, and before the code is written:
 
 - the backup format and restore flow (T-014)
-- the schema migration (T-007)
 - the app-lock states (T-024)
 
 Everything else is covered by code, tests and [../../AGENTS.md](../../AGENTS.md).
