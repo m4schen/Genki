@@ -67,7 +67,7 @@ struct StandardZipArchiveTests {
         }
     }
 
-    @Test("Size caps reject oversized entries (zip-bomb defense)")
+    @Test("Size caps reject oversized entries, maxTotalSize, and spoofed DEFLATE zip bombs")
     func rejectsOversizedEntry() throws {
         let archive = try StandardZipArchive.encode([
             ZipEntry(path: "big.json", data: Data(repeating: 0x41, count: 4096), compress: true),
@@ -76,6 +76,56 @@ struct StandardZipArchiveTests {
         #expect(throws: ZipArchiveError.sizeLimitExceeded("big.json")) {
             _ = try StandardZipArchive.decode(archive, maxEntrySize: 1024)
         }
+
+        let twoEntries = try StandardZipArchive.encode([
+            ZipEntry(path: "a.bin", data: Data(repeating: 1, count: 600), compress: false),
+            ZipEntry(path: "b.bin", data: Data(repeating: 2, count: 600), compress: false),
+        ])
+        #expect(throws: ZipArchiveError.sizeLimitExceeded("b.bin")) {
+            _ = try StandardZipArchive.decode(twoEntries, maxEntrySize: 1000, maxTotalSize: 1000)
+        }
+
+        // Spoofed central-directory uncompressedSize (100) on a 20 KB deflated stream triggers drainStream guard.
+        var bomb = try StandardZipArchive.encode([
+            ZipEntry(path: "bomb.json", data: Data(repeating: 0x42, count: 20_480), compress: true),
+        ])
+        let cdOffset = try #require(bomb.range(of: Data([0x50, 0x4B, 0x01, 0x02]))?.lowerBound)
+        var spoofedSize = UInt32(100).littleEndian
+        withUnsafeBytes(of: &spoofedSize) { bytes in
+            bomb.replaceSubrange((cdOffset + 24)..<(cdOffset + 28), with: bytes)
+        }
+        #expect(throws: ZipArchiveError.sizeLimitExceeded("deflate")) {
+            _ = try StandardZipArchive.decode(bomb)
+        }
+    }
+
+    @Test("Unsupported compression method fails and 0-byte directory entries are skipped safely")
+    func handlesUnsupportedMethodAndDirectoryEntries() throws {
+        var unsupported = try StandardZipArchive.encode([
+            ZipEntry(path: "file.txt", data: Data("hello".utf8), compress: false),
+        ])
+        let cdOffset = try #require(unsupported.range(of: Data([0x50, 0x4B, 0x01, 0x02]))?.lowerBound)
+        var badMethod = UInt16(99).littleEndian
+        withUnsafeBytes(of: &badMethod) { bytes in
+            unsupported.replaceSubrange((cdOffset + 10)..<(cdOffset + 12), with: bytes)
+        }
+        #expect(throws: ZipArchiveError.unsupportedCompressionMethod(99)) {
+            _ = try StandardZipArchive.decode(unsupported)
+        }
+
+        // Simulate a plain ZIP created by `zip -r` containing a 0-byte "assets/" directory entry.
+        var withDir = try StandardZipArchive.encode([
+            ZipEntry(path: "assetsX", data: Data(), compress: false),
+            ZipEntry(path: "assets/img.jpg", data: Data([0xFF, 0xD8]), compress: false),
+        ])
+        let placeholder = Data("assetsX".utf8)
+        let dirName = Data("assets/".utf8)
+        while let range = withDir.range(of: placeholder) {
+            withDir.replaceSubrange(range, with: dirName)
+        }
+        let decoded = try StandardZipArchive.decode(withDir)
+        #expect(decoded.count == 1)
+        #expect(decoded["assets/img.jpg"] == Data([0xFF, 0xD8]))
     }
 
     @Test("Non-ZIP garbage bytes fail with invalidArchive")

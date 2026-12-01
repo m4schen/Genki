@@ -164,8 +164,8 @@ enum BackupRestoreEngine {
             )
             return true
         case .keepNewer:
-            let localUpdated = BackupJSONCoding.truncatedToMilliseconds(existing.updatedAt)
-            let incomingUpdated = BackupJSONCoding.truncatedToMilliseconds(incoming.updatedAt)
+            let localUpdated = BackupJSONCoding.epochMilliseconds(of: existing.updatedAt)
+            let incomingUpdated = BackupJSONCoding.epochMilliseconds(of: incoming.updatedAt)
             guard incomingUpdated > localUpdated else {
                 return false
             }
@@ -279,11 +279,17 @@ extension BackupRestoreEngine {
         } catch {
             throw BackupError.corruptArchive
         }
-        let uniqueIDCount = Set(records.map(\.id)).count
-        guard records.count == manifest.recordCount, uniqueIDCount == records.count else {
+        let canonical = try records.map { record -> HealthRecordTransferRecord in
+            guard let normalized = BackupMapper.canonicalized(record) else {
+                throw BackupError.corruptArchive
+            }
+            return normalized
+        }
+        let uniqueIDCount = Set(canonical.map(\.id)).count
+        guard canonical.count == manifest.recordCount, uniqueIDCount == canonical.count else {
             throw BackupError.corruptArchive
         }
-        return records
+        return canonical
     }
 
     private nonisolated static func partitionIntactAndDamaged(

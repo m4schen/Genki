@@ -43,24 +43,26 @@ nonisolated enum StandardZipArchive {
             let nameData = Data(entry.path.utf8)
             let crc = ZipCRC32.checksum(entry.data)
             let (method, payload) = try encodePayload(entry.data, compress: entry.compress)
-            let meta = EntryMeta(
+            let meta = try makeEntryMeta(
+                for: entry,
                 method: method,
                 crc: crc,
-                compressedSize: UInt32(payload.count),
-                uncompressedSize: UInt32(entry.data.count),
-                localOffset: UInt32(archive.count)
+                payloadCount: payload.count,
+                localOffset: archive.count
             )
-            appendLocalHeader(to: &archive, nameData: nameData, meta: meta)
+            try appendLocalHeader(to: &archive, nameData: nameData, meta: meta, path: entry.path)
             archive.append(payload)
-            appendCentralHeader(to: &centralDirectory, nameData: nameData, meta: meta)
+            try appendCentralHeader(to: &centralDirectory, nameData: nameData, meta: meta, path: entry.path)
         }
 
-        let centralOffset = UInt32(archive.count)
+        let centralOffset = try exactUInt32(archive.count, path: "centralDirectory")
+        let entryCount = try exactUInt16(entries.count, path: "entryCount")
+        let centralSize = try exactUInt32(centralDirectory.count, path: "centralDirectory")
         archive.append(centralDirectory)
         appendEndOfCentralDirectory(
             to: &archive,
-            entryCount: UInt16(entries.count),
-            centralSize: UInt32(centralDirectory.count),
+            entryCount: entryCount,
+            centralSize: centralSize,
             centralOffset: centralOffset
         )
         return archive
@@ -92,6 +94,7 @@ nonisolated enum StandardZipArchive {
                 maxEntrySize: maxEntrySize
             )
             cursor = nextCursor
+            guard let entry else { continue }
             totalDecoded += entry.data.count
             guard totalDecoded <= maxTotalSize else {
                 throw ZipArchiveError.sizeLimitExceeded(entry.path)
@@ -109,6 +112,36 @@ nonisolated enum StandardZipArchive {
         let compressedSize: UInt32
         let uncompressedSize: UInt32
         let localOffset: UInt32
+    }
+
+    private static func exactUInt16(_ value: Int, path: String) throws -> UInt16 {
+        guard let converted = UInt16(exactly: value) else {
+            throw ZipArchiveError.sizeLimitExceeded(path)
+        }
+        return converted
+    }
+
+    private static func exactUInt32(_ value: Int, path: String) throws -> UInt32 {
+        guard let converted = UInt32(exactly: value) else {
+            throw ZipArchiveError.sizeLimitExceeded(path)
+        }
+        return converted
+    }
+
+    private static func makeEntryMeta(
+        for entry: ZipEntry,
+        method: UInt16,
+        crc: UInt32,
+        payloadCount: Int,
+        localOffset: Int
+    ) throws -> EntryMeta {
+        EntryMeta(
+            method: method,
+            crc: crc,
+            compressedSize: try exactUInt32(payloadCount, path: entry.path),
+            uncompressedSize: try exactUInt32(entry.data.count, path: entry.path),
+            localOffset: try exactUInt32(localOffset, path: entry.path)
+        )
     }
 
     private static func validateSafePath(_ path: String) throws {
@@ -134,7 +167,13 @@ nonisolated enum StandardZipArchive {
         return deflated.count < data.count ? (methodDeflate, deflated) : (methodStore, data)
     }
 
-    private static func appendLocalHeader(to buffer: inout Data, nameData: Data, meta: EntryMeta) {
+    private static func appendLocalHeader(
+        to buffer: inout Data,
+        nameData: Data,
+        meta: EntryMeta,
+        path: String
+    ) throws {
+        let nameLen = try exactUInt16(nameData.count, path: path)
         buffer.appendUInt32LE(localHeaderSignature)
         buffer.appendUInt16LE(20)
         buffer.appendUInt16LE(utf8Flag)
@@ -144,12 +183,18 @@ nonisolated enum StandardZipArchive {
         buffer.appendUInt32LE(meta.crc)
         buffer.appendUInt32LE(meta.compressedSize)
         buffer.appendUInt32LE(meta.uncompressedSize)
-        buffer.appendUInt16LE(UInt16(nameData.count))
+        buffer.appendUInt16LE(nameLen)
         buffer.appendUInt16LE(0)
         buffer.append(nameData)
     }
 
-    private static func appendCentralHeader(to buffer: inout Data, nameData: Data, meta: EntryMeta) {
+    private static func appendCentralHeader(
+        to buffer: inout Data,
+        nameData: Data,
+        meta: EntryMeta,
+        path: String
+    ) throws {
+        let nameLen = try exactUInt16(nameData.count, path: path)
         buffer.appendUInt32LE(centralHeaderSignature)
         buffer.appendUInt16LE(20)
         buffer.appendUInt16LE(20)
@@ -160,7 +205,7 @@ nonisolated enum StandardZipArchive {
         buffer.appendUInt32LE(meta.crc)
         buffer.appendUInt32LE(meta.compressedSize)
         buffer.appendUInt32LE(meta.uncompressedSize)
-        buffer.appendUInt16LE(UInt16(nameData.count))
+        buffer.appendUInt16LE(nameLen)
         buffer.appendUInt16LE(0)
         buffer.appendUInt16LE(0)
         buffer.appendUInt16LE(0)
@@ -185,10 +230,12 @@ nonisolated enum StandardZipArchive {
         buffer.appendUInt32LE(centralOffset)
         buffer.appendUInt16LE(0)
     }
+}
 
-    // MARK: Decoding
+// MARK: - Decoding
 
-    private static func findEndOfCentralDirectory(in data: Data) throws -> Int {
+extension StandardZipArchive {
+    private nonisolated static func findEndOfCentralDirectory(in data: Data) throws -> Int {
         guard data.count >= 22 else { throw ZipArchiveError.invalidArchive }
         let minOffset = max(0, data.count - 65_557)
         var pos = data.count - 22
@@ -204,11 +251,11 @@ nonisolated enum StandardZipArchive {
         throw ZipArchiveError.invalidArchive
     }
 
-    private static func decodeCentralEntry(
+    private nonisolated static func decodeCentralEntry(
         in data: Data,
         cursor: Int,
         maxEntrySize: Int
-    ) throws -> (ZipEntry, Int) {
+    ) throws -> (ZipEntry?, Int) {
         guard try data.readUInt32LE(at: cursor) == centralHeaderSignature else {
             throw ZipArchiveError.invalidArchive
         }
@@ -226,6 +273,12 @@ nonisolated enum StandardZipArchive {
         guard nameEnd <= data.count, let path = String(data: data[nameStart..<nameEnd], encoding: .utf8) else {
             throw ZipArchiveError.invalidArchive
         }
+        let nextCursor = nameEnd + extraLength + commentLength
+        if path.hasSuffix("/"), uncompressedSize == 0 {
+            try validateSafePath(String(path.dropLast()))
+            return (nil, nextCursor)
+        }
+
         try validateSafePath(path)
         guard uncompressedSize <= maxEntrySize else {
             throw ZipArchiveError.sizeLimitExceeded(path)
@@ -237,11 +290,14 @@ nonisolated enum StandardZipArchive {
             throw ZipArchiveError.crcMismatch(path)
         }
 
-        let nextCursor = nameEnd + extraLength + commentLength
         return (ZipEntry(path: path, data: decoded, compress: method == methodDeflate), nextCursor)
     }
 
-    private static func readLocalPayload(in data: Data, at localOffset: Int, compressedSize: Int) throws -> Data {
+    private nonisolated static func readLocalPayload(
+        in data: Data,
+        at localOffset: Int,
+        compressedSize: Int
+    ) throws -> Data {
         guard try data.readUInt32LE(at: localOffset) == localHeaderSignature else {
             throw ZipArchiveError.invalidArchive
         }
@@ -253,7 +309,7 @@ nonisolated enum StandardZipArchive {
         return Data(data[dataStart..<dataEnd])
     }
 
-    private static func decodePayload(
+    private nonisolated static func decodePayload(
         _ payload: Data,
         method: UInt16,
         expectedSize: Int,

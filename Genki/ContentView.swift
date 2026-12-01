@@ -10,6 +10,7 @@ struct ContentView: View {
     @State private var isShowingNewRecord = false
     @State private var isShowingExportBackup = false
     @State private var restoreRequest: RestoreSheetRequest?
+    @State private var pendingOpenURL: URL?
     @State private var demoSeedError: String?
     @State private var pendingDeletion: HealthRecord?
     @State private var deletionError: String?
@@ -111,20 +112,25 @@ struct ContentView: View {
                     }
                 }
             }
-            .sheet(isPresented: $isShowingNewRecord) {
+            .sheet(isPresented: $isShowingNewRecord, onDismiss: presentPendingOpenURL) {
                 NewHealthRecordView()
             }
-            .sheet(isPresented: $isShowingExportBackup) {
+            .sheet(isPresented: $isShowingExportBackup, onDismiss: presentPendingOpenURL) {
                 BackupExportSheet(records: records)
             }
-            .sheet(item: $restoreRequest) { request in
+            .sheet(item: $restoreRequest, onDismiss: presentPendingOpenURL) { request in
                 BackupRestoreSheet(initialURL: request.url)
             }
             .onOpenURL { url in
                 guard url.isFileURL else { return }
-                isShowingNewRecord = false
-                isShowingExportBackup = false
-                restoreRequest = RestoreSheetRequest(url: url)
+                if isShowingNewRecord || isShowingExportBackup || restoreRequest != nil {
+                    pendingOpenURL = url
+                    isShowingNewRecord = false
+                    isShowingExportBackup = false
+                    restoreRequest = nil
+                } else {
+                    restoreRequest = RestoreSheetRequest(url: url)
+                }
             }
             .task {
                 do {
@@ -163,6 +169,12 @@ struct ContentView: View {
                 Text(deletionError ?? "")
             }
         }
+    }
+
+    private func presentPendingOpenURL() {
+        guard let url = pendingOpenURL else { return }
+        pendingOpenURL = nil
+        restoreRequest = RestoreSheetRequest(url: url)
     }
 
     /// Runs only after the patient confirms (non-negotiable 3). It saves

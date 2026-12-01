@@ -71,7 +71,8 @@ struct BackupExportSheet: View {
                         Text(option.title).tag(option)
                     }
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.inline)
+                .labelsHidden()
             } header: {
                 Text("Backup Format")
             } footer: {

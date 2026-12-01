@@ -53,7 +53,7 @@ nonisolated enum BackupFileReader {
         var readResult: Result<Data, Error>?
         let coordinator = NSFileCoordinator()
         coordinator.coordinate(readingItemAt: url, options: .withoutChanges, error: &coordinatorError) { fileURL in
-            readResult = Result { try Data(contentsOf: fileURL, options: [.mappedIfSafe]) }
+            readResult = Result { try Data(contentsOf: fileURL) }
         }
         if let coordinatorError {
             throw coordinatorError

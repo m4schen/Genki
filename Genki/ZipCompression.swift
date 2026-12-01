@@ -9,7 +9,7 @@ nonisolated enum ZipDeflate {
         try process(
             input,
             operation: COMPRESSION_STREAM_ENCODE,
-            maxOutputSize: max(input.count + 1024, 4096)
+            maxOutputSize: max(input.count + input.count / 100 + 1024, 4096)
         )
     }
 

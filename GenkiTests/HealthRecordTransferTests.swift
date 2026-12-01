@@ -104,6 +104,28 @@ struct HealthRecordTransferTests {
         #expect(restoredAttachments.allSatisfy { $0.source == AttachmentSource.scanner.rawValue })
     }
 
+    @Test("Historical pre-1985 dates round-trip through ISO-8601 coding with zero millisecond drift")
+    func historicalDatesRoundTripWithoutMillisecondDrift() throws {
+        let encoder = BackupJSONCoding.makeEncoder()
+        let decoder = BackupJSONCoding.makeDecoder()
+        let baseTimestamps: [Int64] = [
+            157_766_400_000, // 1975-01-01T00:00:00Z
+            315_532_800_000, // 1980-01-01T00:00:00Z
+        ]
+        for base in baseTimestamps {
+            for offset in stride(from: Int64(0), to: 1000, by: 7) {
+                let expectedMS = base + offset
+                let date = Date(timeIntervalSince1970: Double(expectedMS) / 1000.0)
+                let encoded = try encoder.encode([date])
+                let decoded = try decoder.decode([Date].self, from: encoded)
+                let roundTripped = try #require(decoded.first)
+                #expect(BackupJSONCoding.epochMilliseconds(of: roundTripped) == expectedMS)
+                let truncated = BackupJSONCoding.truncatedToMilliseconds(roundTripped)
+                #expect(BackupJSONCoding.epochMilliseconds(of: truncated) == expectedMS)
+            }
+        }
+    }
+
     private func makeSampleRecord(followUpDate: Date) -> HealthRecord {
         HealthRecord(
             sourceLanguageCode: "en-US",

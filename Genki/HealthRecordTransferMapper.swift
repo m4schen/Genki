@@ -36,14 +36,23 @@ nonisolated enum BackupJSONCoding {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
+    static func epochMilliseconds(of date: Date) -> Int64 {
+        Int64((date.timeIntervalSince1970 * 1000.0).rounded())
+    }
+
     static func truncatedToMilliseconds(_ date: Date) -> Date {
-        Date(timeIntervalSince1970: floor(date.timeIntervalSince1970 * 1000.0) / 1000.0)
+        Date(timeIntervalSince1970: Double(epochMilliseconds(of: date)) / 1000.0)
     }
 
     private static func formatISO8601Milliseconds(_ date: Date) -> String {
+        let totalMillis = epochMilliseconds(of: date)
+        let wholeSeconds = totalMillis >= 0 ? totalMillis / 1000 : (totalMillis - 999) / 1000
+        let millis = Int(totalMillis - wholeSeconds * 1000)
         let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter.string(from: truncatedToMilliseconds(date))
+        formatter.formatOptions = [.withInternetDateTime]
+        let base = formatter.string(from: Date(timeIntervalSince1970: Double(wholeSeconds)))
+        let prefix = base.hasSuffix("Z") ? String(base.dropLast()) : base
+        return String(format: "%@.%03dZ", prefix, millis)
     }
 
     private static func parseISO8601(_ string: String) -> Date? {
@@ -191,10 +200,16 @@ enum BackupMapper {
 
         let oldAttachments = existing.attachments
         existing.attachments = []
-        oldAttachments.forEach(context.delete)
+        for old in oldAttachments {
+            old.record = nil
+            context.delete(old)
+        }
 
-        let replacement = makeAttachments(for: existing, from: transfer, assetsByID: assetsByID)
-        replacement.forEach(context.insert)
+        let replacement = makeAttachments(for: nil, from: transfer, assetsByID: assetsByID)
+        for attachment in replacement {
+            context.insert(attachment)
+            attachment.record = existing
+        }
         existing.attachments = replacement
     }
 
@@ -206,10 +221,10 @@ enum BackupMapper {
         _ rhs: HealthRecordTransferRecord
     ) -> Bool {
         guard
-            BackupJSONCoding.truncatedToMilliseconds(lhs.occurredAt)
-                == BackupJSONCoding.truncatedToMilliseconds(rhs.occurredAt),
-            lhs.followUpDate.map(BackupJSONCoding.truncatedToMilliseconds)
-                == rhs.followUpDate.map(BackupJSONCoding.truncatedToMilliseconds),
+            BackupJSONCoding.epochMilliseconds(of: lhs.occurredAt)
+                == BackupJSONCoding.epochMilliseconds(of: rhs.occurredAt),
+            lhs.followUpDate.map(BackupJSONCoding.epochMilliseconds(of:))
+                == rhs.followUpDate.map(BackupJSONCoding.epochMilliseconds(of:)),
             lhs.categoryIdentifier == rhs.categoryIdentifier,
             lhs.isDemo == rhs.isDemo,
             (lhs.sourceLanguageTag ?? "und") == (rhs.sourceLanguageTag ?? "und")
@@ -236,8 +251,55 @@ enum BackupMapper {
         record.fields.first { $0.identifier == identifier }?.values.first?.text ?? ""
     }
 
-    // MARK: Helpers
+    /// Validates and normalizes `record.id` and every `attachment.id` to canonical
+    /// uppercase UUID strings, returning `nil` if any identifier is not a valid UUID.
+    nonisolated static func canonicalized(_ record: HealthRecordTransferRecord) -> HealthRecordTransferRecord? {
+        guard let recordUUID = UUID(uuidString: record.id) else {
+            return nil
+        }
+        var normalizedAttachments: [HealthMediaAttachmentMetadata] = []
+        normalizedAttachments.reserveCapacity(record.attachments.count)
+        for meta in record.attachments {
+            guard let attachmentUUID = UUID(uuidString: meta.id) else {
+                return nil
+            }
+            normalizedAttachments.append(
+                HealthMediaAttachmentMetadata(
+                    id: attachmentUUID.uuidString,
+                    sortOrder: meta.sortOrder,
+                    kind: meta.kind,
+                    source: meta.source,
+                    contentType: meta.contentType,
+                    displayName: meta.displayName,
+                    fileName: meta.fileName,
+                    byteCount: meta.byteCount,
+                    capturedAt: meta.capturedAt,
+                    sourceLanguageTag: meta.sourceLanguageTag,
+                    contentHash: meta.contentHash,
+                    contentHashAlgorithm: meta.contentHashAlgorithm,
+                    extensionMetadata: meta.extensionMetadata
+                )
+            )
+        }
+        return HealthRecordTransferRecord(
+            schemaVersion: record.schemaVersion,
+            id: recordUUID.uuidString,
+            createdAt: record.createdAt,
+            updatedAt: record.updatedAt,
+            occurredAt: record.occurredAt,
+            followUpDate: record.followUpDate,
+            categoryIdentifier: record.categoryIdentifier,
+            sourceLanguageTag: record.sourceLanguageTag,
+            isDemo: record.isDemo,
+            fields: record.fields,
+            attachments: normalizedAttachments
+        )
+    }
+}
 
+// MARK: - Mapper Helpers
+
+extension BackupMapper {
     private struct FieldSpec {
         let id: HealthRecordFieldIdentifier
         let value: String
@@ -269,7 +331,7 @@ enum BackupMapper {
     }
 
     private static func makeAttachments(
-        for record: HealthRecord,
+        for record: HealthRecord?,
         from transfer: HealthRecordTransferRecord,
         assetsByID: [String: Data]
     ) -> [RecordAttachment] {

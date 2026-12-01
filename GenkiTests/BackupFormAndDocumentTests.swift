@@ -41,7 +41,10 @@ struct BackupFormAndDocumentTests {
         #expect(form.exportMode == .plain)
         #expect(form.contentType == .zip)
         #expect(form.defaultFileName().hasSuffix(".zip"))
-        #expect(BackupFormatOption.allCases.count == 2)
+        #expect(BackupFormatOption.allCases.map(\.id) == ["encrypted", "plain"])
+        #expect(BackupFormatOption.allCases.map(\.title).count == 2)
+        #expect(RestoreConflictStrategy.allCases.map(\.id) == ["keepLocal", "overwriteWithBackup", "keepNewer"])
+        #expect(RestoreConflictStrategy.allCases.map(\.title).count == 3)
     }
 
     @Test("Exported .genkibackup UTType and BackupFileReader work with temporary backup files")
