@@ -8,6 +8,8 @@ struct ContentView: View {
 
     @State private var searchText = ""
     @State private var isShowingNewRecord = false
+    @State private var isShowingExportBackup = false
+    @State private var restoreRequest: RestoreSheetRequest?
     @State private var demoSeedError: String?
     @State private var pendingDeletion: HealthRecord?
     @State private var deletionError: String?
@@ -84,16 +86,45 @@ struct ContentView: View {
                 prompt: "Search hospitals, diagnoses, or results"
             )
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
+                ToolbarItemGroup(placement: .primaryAction) {
                     Button {
                         isShowingNewRecord = true
                     } label: {
                         Label("Add Record", systemImage: "plus")
                     }
+
+                    Menu {
+                        Button {
+                            isShowingExportBackup = true
+                        } label: {
+                            Label("Export Backup…", systemImage: "square.and.arrow.up")
+                        }
+                        .disabled(records.isEmpty)
+
+                        Button {
+                            restoreRequest = RestoreSheetRequest(url: nil)
+                        } label: {
+                            Label("Restore from Backup…", systemImage: "square.and.arrow.down")
+                        }
+                    } label: {
+                        Label("More", systemImage: "ellipsis.circle")
+                    }
                 }
             }
             .sheet(isPresented: $isShowingNewRecord) {
                 NewHealthRecordView()
+            }
+            .sheet(isPresented: $isShowingExportBackup) {
+                BackupExportSheet(records: records)
+            }
+            .sheet(item: $restoreRequest) { request in
+                BackupRestoreSheet(initialURL: request.url)
+            }
+            .onOpenURL { url in
+                guard url.isFileURL else { return }
+                isShowingNewRecord = false
+                isShowingExportBackup = false
+                restoreRequest = RestoreSheetRequest(url: url)
             }
             .task {
                 do {
@@ -149,6 +180,11 @@ struct ContentView: View {
             deletionError = error.localizedDescription
         }
     }
+}
+
+private struct RestoreSheetRequest: Identifiable {
+    let id = UUID()
+    let url: URL?
 }
 
 private struct HealthRecordRow: View {
