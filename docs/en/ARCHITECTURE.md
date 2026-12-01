@@ -2,7 +2,7 @@
 
 English | [简体中文](../zh-CN/ARCHITECTURE.md)
 
-This file explains how Genki's code is organized, for humans first. It holds five diagrams: layers, domain model, the capture flow, field origin, and schema migration. The diagrams are Mermaid, which GitHub renders. Update both `docs/en/ARCHITECTURE.md` and `docs/zh-CN/ARCHITECTURE.md` in the same PR as the code they describe. A stale diagram is worse than none.
+This file explains how Genki's code is organized, for humans first. It holds six diagrams: layers, domain model, the capture flow, field origin, schema migration, and backup/restore. The diagrams are Mermaid, which GitHub renders. Update both `docs/en/ARCHITECTURE.md` and `docs/zh-CN/ARCHITECTURE.md` in the same PR as the code they describe. A stale diagram is worse than none.
 
 ## 1. Layers: boundary, control, entity
 
@@ -189,11 +189,37 @@ flowchart LR
   V1["GenkiSchemaV1 (1.0.0)<br/>HealthRecord, RecordAttachment"] -.->|future MigrationStage| V2["GenkiSchemaV2 (future)"]
 ```
 
+## 6. Backup format and restore flow (T-014)
+
+Export builds one `Sendable` snapshot on `MainActor` and runs ZIP packaging, SHA-256 hashing, and optional Apple Encrypted Archive encryption off the main thread using `.complete`-protected temporary files deleted via `defer` (D-022, D-023, D-032, D-036). Restore inspects and verifies every hash before touching SwiftData, failing closed on damaged assets with an explicit rescue option (D-031 Q-2) and surfacing a batch conflict picker only when content differs (D-031 Q-1).
+
+```mermaid
+flowchart TD
+  subgraph Export
+    DB1[SwiftData Records] -->|MainActor snapshot| SNAP["Sendable Transfer Packages"]
+    SNAP -->|off-main| ZIP["Standard .zip<br/>DEFLATE JSON + STORE assets/*<br/>manifest.json SHA-256"]
+    ZIP -->|Plain mode + warning| PLAIN[".zip file"]
+    ZIP -->|Encrypted default, >=8 chars| AEA["Apple Encrypted Archive<br/>hkdf_sha256_aesctr_hmac__scrypt__none<br/>.genkibackup"]
+  end
+  subgraph Restore
+    IN[Backup File] --> MAGIC["Detect Magic Bytes<br/>AEA1 vs PK\\x03\\x04"]
+    MAGIC -->|AEA1| DEC["Decrypt with Password<br/>(protected temp + defer)"]
+    MAGIC -->|ZIP| UNZIP["Decode .zip<br/>(CRC-32, Zip Slip, size cap)"]
+    DEC --> UNZIP
+    UNZIP --> VERIFY["Verify manifest version,<br/>records.json & asset SHA-256"]
+    VERIFY -->|damaged assets| Q2["Fail Closed (default)<br/>List damaged; optional rescue intact"]
+    VERIFY -->|all intact| DIFF["Compare by recordID<br/>New / Identical / Conflict"]
+    Q2 -->|user confirms rescue| DIFF
+    DIFF -->|C > 0| Q1["Batch Strategy (D-031)<br/>Keep Local / Overwrite / Keep Newer"]
+    DIFF -->|C == 0| APPLY["Idempotent Write to SwiftData"]
+    Q1 --> APPLY
+  end
+```
+
 ## When to add a diagram
 
 Only when a design is risky or hard to undo, and before the code is written:
 
-- the backup format and restore flow (T-014)
 - the app-lock states (T-024)
 
 Everything else is covered by code, tests and [../../AGENTS.md](../../AGENTS.md).

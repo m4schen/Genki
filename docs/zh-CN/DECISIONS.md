@@ -245,7 +245,7 @@
 - Decision:
   - **Schema V1 兼容性（T-007）**：`GenkiSchemaV1` 与现有 SQLite 表列逐字段完全一致，不事后追加 `@Attribute(.unique)`；原有模型名通过 `typealias` 指向 `GenkiSchemaV1`。
   - **既有存储文件保护升级（T-021）**：除签入 `Genki.entitlements`（`NSFileProtectionComplete`）外，应用启动时幂等将既有数据库文件（`default.store`、`-wal`、`-shm` 及外部附件目录）升级为 `.complete`。
-  - **备份容器封装（T-014）**：明文导出使用原生 `Compression` 框架生成标准 `.zip`（`manifest.json`/`records.json` 用 `DEFLATE`，二进制 `assets/*` 用 `STORE`；解压同时兼容 `STORE`/`DEFLATE`，校验 CRC-32、拦截 Zip Slip 路径穿越并限制 JSON 元数据上限）。加密导出（`.genkibackup`）使用 Apple Encrypted Archive（`hkdf_sha256_aesctr_hmac__scrypt__none`，已在 iOS SDK 实测存在）包裹同一份 `.zip`。恢复按文件魔数（`AEA1` / `PK\x03\x04`）识别格式。
+  - **备份容器封装（T-014）**：明文导出使用原生 `Compression` 框架生成标准 `.zip`（`manifest.json`/`records.json` 用 `DEFLATE`，二进制 `assets/*` 用 `STORE`；解压同时兼容 `STORE`/`DEFLATE`，校验 CRC-32、拦截 Zip Slip 路径穿越并限制 JSON 元数据上限）。加密导出（`.genkibackup`）使用 Apple Encrypted Archive（`hkdf_sha256_aesctr_hmac__scrypt__none`，已在 iOS SDK 实测存在；在用户密码前拼接 20 字节固定域前缀 `genki-health-backup:`，使 ≥8 位用户密码满足 AEA 实测 20 字节内部下限，同时仍可通过 macOS `aa decrypt` 离线解密）包裹同一份 `.zip`。恢复按文件魔数（`AEA1` / `PK\x03\x04`）识别格式。
   - **传输模型 v1 完备性（T-014）**：冻结 `schemaVersion = 1` 前，为 `HealthRecordTransferRecord` 补齐 `followUpDate: Date?`、`isDemo: Bool`、`attachments: [HealthMediaAttachmentMetadata]`（含 `sortOrder`/`source`/`displayName`），补充 `HealthRecordFieldIdentifier.medicalRecordNumber` 与无损 1:1 `AttachmentKind` 映射；时间戳统一 ISO-8601 毫秒精度。
   - **密码策略与 UI 入口（T-014）**：加密导出要求密码至少 8 位、两次一致并明示忘记密码不可找回。在 M3 建设设置页之前，备份与恢复放在首页右上角 `...` 菜单中（空库时禁用导出，恢复始终可用），同时注册 `.genkibackup` UTType 支持从系统“文件”App 直接点开恢复。
 - Why: 用 AEA 包裹同一份标准 ZIP 避免维护两套目录打包器，且 macOS 原生 `aa` 命令可离线解密出通用 ZIP；启动升级既有文件确保老安装也受锁屏保护；暂不提前造设置页可让 M1 保持聚焦。

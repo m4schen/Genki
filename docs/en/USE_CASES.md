@@ -22,8 +22,8 @@ This is what Genki does for the patient, written so a human can check it and an 
 | UC4 | View a record and its images | — | — | shipped |
 | UC5 | Edit a record | M2 | T-010 | missing (`RecordDraft` is ready for it) |
 | UC6 | Delete a record | — | — | shipped: confirmation dialog |
-| UC7 | Back up the archive | M1 | T-014 | missing |
-| UC8 | Restore the archive | M1 | T-014 | missing (D-031 settled Q-1, Q-2) |
+| UC7 | Back up the archive | M1 | T-014 | shipped |
+| UC8 | Restore the archive | M1 | T-014 | shipped |
 | UC9 | Share images with a doctor | M2 | T-023 | missing |
 | UC10 | Lock the app | M3 | T-024 | missing |
 | UC11 | First launch | M4 | T-031 | missing |

@@ -2,7 +2,7 @@
 
 [English](../en/ARCHITECTURE.md) | 简体中文
 
-本文面向人类读者说明 Genki 的代码组织方式，包含五张 Mermaid 图：分层结构、领域模型、采集时序、字段来源状态机与 Schema 迁移（GitHub 原生渲染）。代码设计变动时，必须在同一个 PR 中同步更新 `docs/en/ARCHITECTURE.md` 与 `docs/zh-CN/ARCHITECTURE.md`——过时的架构图比没有图更有害。
+本文面向人类读者说明 Genki 的代码组织方式，包含六张 Mermaid 图：分层结构、领域模型、采集时序、字段来源状态机、Schema 迁移与备份恢复流程（GitHub 原生渲染）。代码设计变动时，必须在同一个 PR 中同步更新 `docs/en/ARCHITECTURE.md` 与 `docs/zh-CN/ARCHITECTURE.md`——过时的架构图比没有图更有害。
 
 ## 1. 三层架构：Boundary / Control / Entity
 
@@ -189,11 +189,37 @@ flowchart LR
   V1["GenkiSchemaV1 (1.0.0)<br/>HealthRecord, RecordAttachment"] -.->|未来 MigrationStage| V2["GenkiSchemaV2 (未来版本)"]
 ```
 
+## 6. 备份格式与恢复流程（T-014）
+
+导出阶段先在 `MainActor` 生成与 SwiftData 解耦的 `Sendable` 快照，再在后台线程完成标准 `.zip` 打包、SHA-256 哈希与可选 Apple Encrypted Archive 加密；所有临时文件均开启 `.complete` 保护并通过 `defer` 立即删除（D-022、D-023、D-032、D-036）。恢复阶段在写库前校验全部哈希：发现损坏资产默认严格中止并给出显式救援选项（D-031 Q-2），仅当存在实质内容差异时才展示批量冲突策略选择器（D-031 Q-1）。
+
+```mermaid
+flowchart TD
+  subgraph 导出流程
+    DB1[SwiftData 健康记录] -->|MainActor 快照| SNAP["Sendable 传输包"]
+    SNAP -->|后台线程| ZIP["标准 .zip<br/>JSON 用 DEFLATE + assets/* 用 STORE<br/>manifest.json 含全部 SHA-256"]
+    ZIP -->|明文模式 + 安全警示| PLAIN[".zip 文件"]
+    ZIP -->|加密模式 默认 >=8位密码| AEA["Apple Encrypted Archive<br/>hkdf_sha256_aesctr_hmac__scrypt__none<br/>.genkibackup"]
+  end
+  subgraph 恢复流程
+    IN[备份文件] --> MAGIC["按魔数识别格式<br/>AEA1 或 PK\\x03\\x04"]
+    MAGIC -->|AEA1| DEC["密码解密<br/>(受保护临时文件 + defer 清理)"]
+    MAGIC -->|ZIP| UNZIP["解压 .zip<br/>(CRC-32 / Zip Slip / 体积上限)"]
+    DEC --> UNZIP
+    UNZIP --> VERIFY["校验格式版本、<br/>records.json 与全部资产 SHA-256"]
+    VERIFY -->|存在损坏资产| Q2["默认严格中止<br/>列出受损项；可选仅救援完好记录"]
+    VERIFY -->|全部完好| DIFF["按 recordID 比对<br/>新增 / 一致跳过 / 冲突"]
+    Q2 -->|用户确认救援| DIFF
+    DIFF -->|冲突 > 0| Q1["批量策略三选一 (D-031)<br/>保留本机 / 备份覆盖 / 保留较新"]
+    DIFF -->|冲突 == 0| APPLY["幂等写入 SwiftData"]
+    Q1 --> APPLY
+  end
+```
+
 ## 何时新增架构图
 
 仅当某项设计风险较高或难以回退时，在动手写代码前先补图：
 
-- 备份格式与恢复流程（T-014）
 - 应用锁状态机（T-024）
 
 其余细节交由代码、测试与 [../../AGENTS.md](../../AGENTS.md) 承载。

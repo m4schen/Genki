@@ -1,6 +1,40 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld health records will be included." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld health record will be included."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld health records will be included."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "将包含 %lld 条健康记录。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld items" : {
       "comment" : "Attachment count in the add-record form header",
       "localizations" : {
@@ -36,6 +70,40 @@
         }
       }
     },
+    "%lld records saved (%@)." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld record saved (%@)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld records saved (%@)."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已保存 %lld 条记录（%@）。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Add Photos or Medical Images" : {
       "localizations" : {
         "zh-Hans" : {
@@ -52,6 +120,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加记录"
+          }
+        }
+      }
+    },
+    "Affected Records" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受影响的记录"
+          }
+        }
+      }
+    },
+    "Already on This Device" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机已存在"
+          }
+        }
+      }
+    },
+    "Anyone who obtains a plain backup file can read all of your health records and images." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何获得明文备份文件的人都可以查看你的全部健康记录和图片。"
+          }
+        }
+      }
+    },
+    "Backup Format" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份格式"
+          }
+        }
+      }
+    },
+    "Backup Password" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份密码"
+          }
+        }
+      }
+    },
+    "Backup Saved" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份已保存"
+          }
+        }
+      }
+    },
+    "Backup Summary" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份摘要"
+          }
+        }
+      }
+    },
+    "Backup password must be at least %lld characters." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份密码至少需要 %lld 个字符。"
           }
         }
       }
@@ -76,12 +224,112 @@
         }
       }
     },
+    "Cancel Restore" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消恢复"
+          }
+        }
+      }
+    },
+    "Cancel and try another backup file if available." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建议取消本次恢复，并尝试其他备份文件。"
+          }
+        }
+      }
+    },
     "Checkup" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "体检"
+          }
+        }
+      }
+    },
+    "Choose Backup File" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择备份文件"
+          }
+        }
+      }
+    },
+    "Choose Save Location…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择保存位置…"
+          }
+        }
+      }
+    },
+    "Choose a Genki encrypted backup (.genkibackup) or plain backup (.zip). Existing records on this device will never be deleted." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 Genki 加密备份（.genkibackup）或明文备份（.zip）。本机已有记录不会被删除。"
+          }
+        }
+      }
+    },
+    "Confirm Password" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认密码"
+          }
+        }
+      }
+    },
+    "Conflict Resolution" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "冲突处理方式"
+          }
+        }
+      }
+    },
+    "Creates a password-encrypted .genkibackup file containing all records and original images." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成经密码加密的 .genkibackup 文件，包含全部健康记录与原始图片。"
+          }
+        }
+      }
+    },
+    "Creates an unencrypted standard .zip archive with readable JSON and original image files." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成未加密的标准 .zip 压缩包，内含可读 JSON 与原始图片文件。"
+          }
+        }
+      }
+    },
+    "Damaged Records Skipped" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过受损记录"
           }
         }
       }
@@ -226,12 +474,32 @@
         }
       }
     },
-    "e.g., No remarkable findings, mild myopia, follow-up advised" : {
+    "Encrypted (Recommended)" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例如：未见明显异常、轻度近视、建议复查"
+            "value" : "加密备份（推荐）"
+          }
+        }
+      }
+    },
+    "Encrypted Backup" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密备份"
+          }
+        }
+      }
+    },
+    "Enter the password you used when exporting this backup." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入导出此备份时设置的密码。"
           }
         }
       }
@@ -242,6 +510,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "检查或检验结果"
+          }
+        }
+      }
+    },
+    "Export Backup" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出备份"
+          }
+        }
+      }
+    },
+    "Export Backup…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出备份…"
           }
         }
       }
@@ -316,6 +604,56 @@
         }
       }
     },
+    "I understand this backup is not encrypted" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我已知晓此备份未经加密"
+          }
+        }
+      }
+    },
+    "If you forget this password, this backup cannot be recovered." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果忘记此密码，该备份将无法恢复。"
+          }
+        }
+      }
+    },
+    "Incorrect password or damaged encrypted backup. No data was changed." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码不正确或加密备份已损坏，未更改任何数据。"
+          }
+        }
+      }
+    },
+    "Keep Local Version" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留本机版本"
+          }
+        }
+      }
+    },
+    "Keep Newer Modification" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留较新修改"
+          }
+        }
+      }
+    },
     "Keep visits, checkups, and test results from different hospitals in one place." : {
       "localizations" : {
         "zh-Hans" : {
@@ -346,12 +684,32 @@
         }
       }
     },
+    "More" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多"
+          }
+        }
+      }
+    },
     "More Information" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "更多信息"
+          }
+        }
+      }
+    },
+    "New Records to Add" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增记录"
           }
         }
       }
@@ -366,16 +724,6 @@
         }
       }
     },
-    "No diagnosis or conclusion yet" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "尚未填写诊断或结论"
-          }
-        }
-      }
-    },
     "No Health Records Yet" : {
       "localizations" : {
         "zh-Hans" : {
@@ -386,22 +734,32 @@
         }
       }
     },
-    "No images to recognize." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "没有可识别的图片。"
-          }
-        }
-      }
-    },
     "No Search Results" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有搜索结果"
+          }
+        }
+      }
+    },
+    "No diagnosis or conclusion yet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未填写诊断或结论"
+          }
+        }
+      }
+    },
+    "No images to recognize." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可识别的图片。"
           }
         }
       }
@@ -422,6 +780,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "好"
+          }
+        }
+      }
+    },
+    "One or more attachments in this backup are missing or damaged." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此备份中有一个或多个附件缺失或损坏。"
+          }
+        }
+      }
+    },
+    "Only the %lld intact records will be restored. Damaged records will be skipped completely and will not be partially imported." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Only the %lld intact record will be restored. Damaged records will be skipped completely and will not be partially imported."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Only the %lld intact records will be restored. Damaged records will be skipped completely and will not be partially imported."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "仅会恢复 %lld 条完整记录。受损记录将被完整跳过，不会部分导入。"
+                }
+              }
+            }
           }
         }
       }
@@ -456,6 +858,46 @@
         }
       }
     },
+    "Overwrite with Backup" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用备份覆盖"
+          }
+        }
+      }
+    },
+    "Password (at least 8 characters)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码（至少 8 位）"
+          }
+        }
+      }
+    },
+    "Password must be at least 8 characters." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码至少需要 8 位字符。"
+          }
+        }
+      }
+    },
+    "Passwords do not match." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两次输入的密码不一致。"
+          }
+        }
+      }
+    },
     "Personal Notes" : {
       "localizations" : {
         "zh-Hans" : {
@@ -486,12 +928,42 @@
         }
       }
     },
+    "Plain (.zip)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明文（.zip）"
+          }
+        }
+      }
+    },
+    "Please enter the backup password to unlock this file." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入备份密码以解锁此文件。"
+          }
+        }
+      }
+    },
     "Please try again." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "请重试。"
+          }
+        }
+      }
+    },
+    "Preparing Backup…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在生成备份…"
           }
         }
       }
@@ -522,6 +994,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OCR 原文"
+          }
+        }
+      }
+    },
+    "Reading backup file…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取备份文件…"
           }
         }
       }
@@ -586,6 +1068,66 @@
         }
       }
     },
+    "Records Added" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增记录"
+          }
+        }
+      }
+    },
+    "Records Skipped" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过记录"
+          }
+        }
+      }
+    },
+    "Records Updated" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新记录"
+          }
+        }
+      }
+    },
+    "Records in Backup" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份中的记录"
+          }
+        }
+      }
+    },
+    "Records that exist only on this device are never deleted." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅存在于本机的记录不会被删除。"
+          }
+        }
+      }
+    },
+    "Records with Differences" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存在差异的记录"
+          }
+        }
+      }
+    },
     "Remove %@" : {
       "comment" : "Accessibility label for removing an attachment draft",
       "localizations" : {
@@ -593,6 +1135,80 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除 %@"
+          }
+        }
+      }
+    },
+    "Restore %lld Intact Records" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Restore %lld Intact Record"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Restore %lld Intact Records"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "恢复 %lld 条完整记录"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Restore Complete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复完成"
+          }
+        }
+      }
+    },
+    "Restore Records" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始恢复"
+          }
+        }
+      }
+    },
+    "Restore from Backup" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从备份恢复"
+          }
+        }
+      }
+    },
+    "Restore from Backup…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从备份恢复…"
           }
         }
       }
@@ -637,6 +1253,46 @@
         }
       }
     },
+    "Skip Damaged & Restore Intact Records" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过受损记录，仅恢复完整记录"
+          }
+        }
+      }
+    },
+    "Skip Damaged Records?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过受损记录？"
+          }
+        }
+      }
+    },
+    "Some attachments in this backup are missing or damaged. No data has been changed." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此备份中部分附件缺失或损坏，尚未更改任何数据。"
+          }
+        }
+      }
+    },
+    "Summary" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "摘要"
+          }
+        }
+      }
+    },
     "Test" : {
       "localizations" : {
         "zh-Hans" : {
@@ -647,12 +1303,52 @@
         }
       }
     },
+    "There are no health records to back up yet." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前还没有可备份的健康记录。"
+          }
+        }
+      }
+    },
     "This attachment format cannot be previewed yet." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "该资料类型暂不支持预览。"
+          }
+        }
+      }
+    },
+    "This backup file is damaged or incomplete. No data was changed." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此备份文件已损坏或不完整，未更改任何数据。"
+          }
+        }
+      }
+    },
+    "This backup was created by a newer version of Genki. Please update Genki and try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此备份由更新版本的 Genki 创建，请先更新 Genki 后重试。"
+          }
+        }
+      }
+    },
+    "This file is not a valid Genki backup archive." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件不是有效的 Genki 备份档案。"
           }
         }
       }
@@ -673,6 +1369,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法删除记录"
+          }
+        }
+      }
+    },
+    "Unable to Export Backup" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法导出备份"
           }
         }
       }
@@ -707,12 +1413,52 @@
         }
       }
     },
+    "Unable to Restore Backup" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法恢复备份"
+          }
+        }
+      }
+    },
     "Unable to Save Record" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法保存记录"
+          }
+        }
+      }
+    },
+    "Unencrypted Backup Warning" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明文备份风险提示"
+          }
+        }
+      }
+    },
+    "Unlock Backup" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁备份"
+          }
+        }
+      }
+    },
+    "Verifying backup…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在校验备份…"
           }
         }
       }
@@ -737,12 +1483,32 @@
         }
       }
     },
+    "When Records Differ" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存在冲突时的处理方式"
+          }
+        }
+      }
+    },
     "Your records are still saved on this device and have not been deleted. Please reopen the app; if the issue persists, update to the latest version." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的记录仍保存在本机，没有被删除。请重新打开应用；如果问题持续，请更新到最新版本。"
+          }
+        }
+      }
+    },
+    "e.g., No remarkable findings, mild myopia, follow-up advised" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如：未见明显异常、轻度近视、建议复查"
           }
         }
       }
