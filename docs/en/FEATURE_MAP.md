@@ -7,7 +7,7 @@ What Genki does today, what v1 needs, and where each piece lives. Change statuse
 **Status:** `shipped` works end to end · `partial` works with known gaps · `planned` agreed but not built · `deferred` agreed not now
 **v1:** `yes` must ship in the first App Store release · `post` after v1 (D-006)
 
-Last verified against code: 2026-11-30, branch `feat/m1-schema-protection-ocr`.
+Last verified against code: 2026-12-01, branch `feat/m1-backup-restore`.
 
 ## F1 Records
 
@@ -65,7 +65,7 @@ Last verified against code: 2026-11-30, branch `feat/m1-schema-protection-ocr`.
 | F6.1 | Local-only store, CloudKit off | shipped | yes | `GenkiStore.swift` `cloudKitDatabase: .none` | D-001 |
 | F6.2 | Data unreadable while the device is locked | partial | yes | `Genki/Genki.entitlements`, `GenkiStore.swift` | `NSFileProtectionComplete` entitlement + startup store-file upgrade landed (D-012, D-036, T-021); awaiting physical-device `.complete` verification |
 | F6.3 | Opt-in app lock (Face ID / passcode) and app-switcher cover | planned | yes | — | Off by default (D-013, T-024) |
-| F6.4 | Full backup export and restore | planned | yes | — | Format D-022/D-032/D-036; encrypted by default D-023; conflict/rescue D-031 (T-014) |
+| F6.4 | Full backup export and restore | shipped | yes | `BackupArchive.swift`, `BackupRestoreEngine.swift`, `EncryptedArchiveCodec.swift`, `StandardZipArchive.swift`, `BackupExportSheet.swift`, `BackupRestoreSheet.swift` | Encrypted `.genkibackup` (AEA scrypt, default) or plain `.zip` (`Compression`); SHA-256 verification; D-031 Q-1 conflict picker & Q-2 fail-closed/rescue; Home `...` menu + UTType open-in (T-014) |
 | F6.5 | Schema versioning and migration | shipped | yes | `GenkiSchema.swift`, `GenkiStore.swift` | `GenkiSchemaV1` (1.0.0) + `GenkiSchemaMigrationPlan` with on-disk upgrade test (T-007) and recovery screen (T-041) |
 | F6.6 | No health content in logs | shipped | yes | `scripts/check_guardrails.py` | Enforced statically in CI (non-negotiable 5, D-034) |
 
@@ -73,7 +73,7 @@ Last verified against code: 2026-11-30, branch `feat/m1-schema-protection-ocr`.
 
 | ID | Feature | Status | v1 | Where | Notes |
 |---|---|---|---|---|---|
-| F7.1 | Transfer types (`HealthRecordTransferRecord` and friends) | partial | yes | `HealthRecordTransfer.swift` | Kept, `nonisolated`, JSON round-trip tested; extend with missing fields in T-014 before freezing v1 (D-018, D-032) |
+| F7.1 | Transfer types (`HealthRecordTransferRecord` and friends) | shipped | yes | `HealthRecordTransfer.swift`, `HealthRecordTransferMapper.swift` | Frozen v1 transfer types (`schemaVersion = 1`) with full clinical fields, attachment metadata, lossless `AttachmentKind` mapping, and deterministic ISO-8601 ms coding (D-018, D-032, D-036, T-014) |
 | F7.2 | Sync/Health adapter scaffold | deferred | no | — | Removed in dc4b287 (T-025); a new boundary comes with T-034/T-035 |
 | F7.3 | Personal iCloud sync | deferred | post | — | Private database only; needs a new decision (T-034) |
 | F7.4 | Write to Apple Health / Medications | deferred | post | — | HealthKit clinical records are read-only (T-035) |

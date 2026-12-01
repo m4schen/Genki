@@ -174,9 +174,16 @@ The document scanner needs a real device camera. Photo import and manual entry w
 | `Genki/GenkiStore.swift` | The one place the schema, `cloudKitDatabase: .none`, migration plan, and `.complete` file-protection upgrade live; `StoreUnavailableView` |
 | `Genki/GenkiSchema.swift` | `GenkiSchemaV1` (`VersionedSchema` 1.0.0), `HealthRecord`/`RecordAttachment` models and typealiases, `GenkiSchemaMigrationPlan` |
 | `Genki/Genki.entitlements` | `com.apple.developer.default-data-protection = NSFileProtectionComplete` (D-012) |
+| `Genki/Info.plist` | Exported UTType `com.yikmingchen.genki.backup` (`.genkibackup`), document type, open-in-place (D-023, D-036) |
 | `Genki/HealthRecord.swift` | `HealthRecordCategory`, `AttachmentKind`, `AttachmentSource`; model extensions and dynamic attachment display names |
-| `Genki/HealthRecordTransfer.swift` | Versioned, store-independent transfer types: the future backup format |
-| `Genki/ContentView.swift` | Record list, search box, swipe-to-delete with confirmation |
+| `Genki/HealthRecordTransfer.swift` | Frozen v1 versioned, store-independent transfer types for backup/restore (D-022, D-032) |
+| `Genki/HealthRecordTransferMapper.swift` | SwiftData ↔ Transfer snapshot mapping, ISO-8601 ms coding, SHA-256, lossless `AttachmentKind`, semantic equality |
+| `Genki/ZipCompression.swift`, `Genki/StandardZipArchive.swift` | Pure-Swift `.zip` encoder/decoder (`Compression` DEFLATE + STORE, CRC-32, Zip Slip & size guards) |
+| `Genki/EncryptedArchiveCodec.swift` | Apple Encrypted Archive (`.genkibackup` scrypt) codec, magic-byte detection, `ProtectedTempWorkspace` |
+| `Genki/BackupArchive.swift`, `Genki/BackupRestoreEngine.swift` | `BackupManifest`, `BackupExporter`, `BackupRestoreEngine` (SHA-256 verification, D-031 Q-1/Q-2) |
+| `Genki/BackupFileDocument.swift`, `Genki/BackupExportFormState.swift` | `.genkibackup` `UTType`/`FileDocument`, coordinated `BackupFileReader`, pure export form validation |
+| `Genki/BackupExportSheet.swift`, `Genki/BackupRestoreSheet.swift`, `Genki/BackupRestoreSubviews.swift` | Backup export and restore sheets (encrypted/plain modes, password unlock, Q-1 conflicts, Q-2 fail-closed/rescue) |
+| `Genki/ContentView.swift` | Record list, search box, swipe-to-delete with confirmation, Home `...` backup/restore menu, `.onOpenURL` |
 | `Genki/RecordTimeline.swift` | Search filter and month grouping (pure, tested); `searchableFields` |
 | `Genki/NewHealthRecordView.swift` | Add-record form: attachments, scanner/photo import, OCR trigger, save |
 | `Genki/RecordFormSections.swift` | The form's text sections; `Binding<RecordDraft>.field(_:)` |

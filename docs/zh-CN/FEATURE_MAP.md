@@ -7,7 +7,7 @@
 **状态说明**：`shipped` 端到端已交付 · `partial` 部分完成（存在已知缺口） · `planned` 已确认待开发 · `deferred` 延后至 v1 之后
 **v1 范围**：`yes` 首个 App Store 版本必做 · `post` v1 之后再做（D-006）
 
-最近一次对照代码核验：2026-11-30，分支 `feat/m1-schema-protection-ocr`。
+最近一次对照代码核验：2026-12-01，分支 `feat/m1-backup-restore`。
 
 ## F1 健康记录
 
@@ -65,7 +65,7 @@
 | F6.1 | 纯本地存储，关闭 CloudKit | shipped | yes | `GenkiStore.swift` `cloudKitDatabase: .none` | D-001 |
 | F6.2 | 锁屏期间数据不可读 | partial | yes | `Genki/Genki.entitlements`, `GenkiStore.swift` | `NSFileProtectionComplete` 权限与启动升级既有库文件已落地（D-012、D-036、T-021），待真机实测验证 `.complete` |
 | F6.3 | 可选应用锁（面容 ID / 密码）与后台遮罩 | planned | yes | — | 默认关闭（D-013、T-024） |
-| F6.4 | 全量备份导出与幂等恢复 | planned | yes | — | 格式 D-022/D-032/D-036；默认加密 D-023；冲突与损坏救援 D-031（T-014） |
+| F6.4 | 全量备份导出与幂等恢复 | shipped | yes | `BackupArchive.swift`, `BackupRestoreEngine.swift`, `EncryptedArchiveCodec.swift`, `StandardZipArchive.swift`, `BackupExportSheet.swift`, `BackupRestoreSheet.swift` | 支持默认加密 `.genkibackup`（AEA scrypt）与明文 `.zip`（`Compression`）；SHA-256 校验；D-031 Q-1 冲突选择与 Q-2 损坏中止/救援；首页 `...` 菜单与 UTType 打开（T-014） |
 | F6.5 | Schema 版本管理与迁移 | shipped | yes | `GenkiSchema.swift`, `GenkiStore.swift` | `GenkiSchemaV1`（1.0.0）+ `GenkiSchemaMigrationPlan` 含磁盘旧库升级测试（T-007）及异常恢复页（T-041） |
 | F6.6 | 日志不泄露任何健康内容 | shipped | yes | `scripts/check_guardrails.py` | 已通过 CI 静态门禁强制校验（红线 #5、D-034） |
 
@@ -73,7 +73,7 @@
 
 | ID | 功能 | 状态 | v1 | 代码位置 | 说明 |
 |---|---|---|---|---|---|
-| F7.1 | 传输类型（`HealthRecordTransferRecord` 等） | partial | yes | `HealthRecordTransfer.swift` | 保留为 `nonisolated` 值类型并有 JSON 往返测试；T-014 冻结 v1 前补齐剩余字段（D-018、D-032） |
+| F7.1 | 传输类型（`HealthRecordTransferRecord` 等） | shipped | yes | `HealthRecordTransfer.swift`, `HealthRecordTransferMapper.swift` | 已冻结 v1 传输类型（`schemaVersion = 1`），完整覆盖全部业务字段、附件元数据、无损 `AttachmentKind` 映射与毫秒精度 ISO-8601 编解码（D-018、D-032、D-036、T-014） |
 | F7.2 | 同步 / Apple Health 适配脚手架 | deferred | no | — | 已在 dc4b287 移除（T-025）；新边界随 T-034/T-035 重建 |
 | F7.3 | 个人 iCloud 同步 | deferred | post | — | 仅私有数据库，须另立决策（T-034） |
 | F7.4 | 写入 Apple 健康 / 用药 | deferred | post | — | HealthKit 临床记录接口仅只读（T-035） |
