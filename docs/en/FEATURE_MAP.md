@@ -7,7 +7,7 @@ What Genki does today, what v1 needs, and where each piece lives. Change statuse
 **Status:** `shipped` works end to end · `partial` works with known gaps · `planned` agreed but not built · `deferred` agreed not now
 **v1:** `yes` must ship in the first App Store release · `post` after v1 (D-006)
 
-Last verified against code: 2026-11-30, branch `chore/norms-bilingual-i18n`.
+Last verified against code: 2026-11-30, branch `feat/m1-schema-protection-ocr`.
 
 ## F1 Records
 
@@ -35,7 +35,7 @@ Last verified against code: 2026-11-30, branch `chore/norms-bilingual-i18n`.
 | ID | Feature | Status | v1 | Where | Notes |
 |---|---|---|---|---|---|
 | F3.1 | On-device OCR (zh-Hans, zh-Hant, en-US) | shipped | yes | `OCRService.recognize` | Vision `.accurate`, runs detached; language-neutral page separator (D-029) |
-| F3.2 | Extract fields from OCR text | partial | yes | `OCRService.swift` `HealthFieldExtractor` | Chinese labels in v1 (known gaps in T-042); English report extraction deferred to Post-v1 (T-045, D-029) |
+| F3.2 | Extract fields from OCR text | shipped | yes | `OCRService.swift` `HealthFieldExtractor` | Chinese labels in v1 (T-002, T-042 fixed empty-label bleed, full-width dates, doctor-advice guard); English report extraction deferred to Post-v1 (T-045, D-029) |
 | F3.3 | Fill only empty fields | shipped | yes | `RecordDraft.swift` `DraftField.suggest` | OCR writes only to fields still at their default, including date and category (T-038, ARCHITECTURE.md §4) |
 | F3.4 | Guess category from text | shipped | yes | `HealthFieldExtractor.category(in:)` | Keyword match; a chosen category is never overwritten |
 | F3.5 | Mark OCR-filled fields "From OCR" | planned | yes | — | Origin is already tracked (`FieldOrigin.suggestedByOCR`); the marker UI is T-022 (D-014) |
@@ -63,10 +63,10 @@ Last verified against code: 2026-11-30, branch `chore/norms-bilingual-i18n`.
 | ID | Feature | Status | v1 | Where | Notes |
 |---|---|---|---|---|---|
 | F6.1 | Local-only store, CloudKit off | shipped | yes | `GenkiStore.swift` `cloudKitDatabase: .none` | D-001 |
-| F6.2 | Data unreadable while the device is locked | planned | yes | — | `NSFileProtectionComplete` entitlement (D-012, T-021) |
+| F6.2 | Data unreadable while the device is locked | partial | yes | `Genki/Genki.entitlements`, `GenkiStore.swift` | `NSFileProtectionComplete` entitlement + startup store-file upgrade landed (D-012, D-036, T-021); awaiting physical-device `.complete` verification |
 | F6.3 | Opt-in app lock (Face ID / passcode) and app-switcher cover | planned | yes | — | Off by default (D-013, T-024) |
-| F6.4 | Full backup export and restore | planned | yes | — | Format D-022/D-032; encrypted by default D-023; conflict/rescue D-031 (T-014) |
-| F6.5 | Schema versioning and migration | partial | yes | `GenkiStore.swift`, `HealthRecord.schemaVersion` | Recovery screen shipped (T-041); `VersionedSchema` and migration plan still to do (T-007) |
+| F6.4 | Full backup export and restore | planned | yes | — | Format D-022/D-032/D-036; encrypted by default D-023; conflict/rescue D-031 (T-014) |
+| F6.5 | Schema versioning and migration | shipped | yes | `GenkiSchema.swift`, `GenkiStore.swift` | `GenkiSchemaV1` (1.0.0) + `GenkiSchemaMigrationPlan` with on-disk upgrade test (T-007) and recovery screen (T-041) |
 | F6.6 | No health content in logs | shipped | yes | `scripts/check_guardrails.py` | Enforced statically in CI (non-negotiable 5, D-034) |
 
 ## F7 Integrations

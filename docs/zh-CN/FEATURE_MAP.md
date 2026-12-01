@@ -7,7 +7,7 @@
 **状态说明**：`shipped` 端到端已交付 · `partial` 部分完成（存在已知缺口） · `planned` 已确认待开发 · `deferred` 延后至 v1 之后
 **v1 范围**：`yes` 首个 App Store 版本必做 · `post` v1 之后再做（D-006）
 
-最近一次对照代码核验：2026-11-30，分支 `chore/norms-bilingual-i18n`。
+最近一次对照代码核验：2026-11-30，分支 `feat/m1-schema-protection-ocr`。
 
 ## F1 健康记录
 
@@ -35,7 +35,7 @@
 | ID | 功能 | 状态 | v1 | 代码位置 | 说明 |
 |---|---|---|---|---|---|
 | F3.1 | 端侧 OCR（zh-Hans、zh-Hant、en-US） | shipped | yes | `OCRService.recognize` | Vision `.accurate`，后台线程执行；语言无关分页符（D-029） |
-| F3.2 | 从 OCR 文本提取结构化字段 | partial | yes | `OCRService.swift` `HealthFieldExtractor` | v1 覆盖中文报告标签（已知改进项见 T-042）；英文报告提取排入 Post-v1（T-045、D-029） |
+| F3.2 | 从 OCR 文本提取结构化字段 | shipped | yes | `OCRService.swift` `HealthFieldExtractor` | v1 覆盖中文报告标签（T-002、T-042 已修复空标签误吞、全角数字日期与医生建议误识别）；英文报告提取排入 Post-v1（T-045、D-029） |
 | F3.3 | 仅填充空白默认字段 | shipped | yes | `RecordDraft.swift` `DraftField.suggest` | 仅写入处于默认值的字段，含日期与分类（T-038、ARCHITECTURE.md §4） |
 | F3.4 | 按正文猜测记录类型 | shipped | yes | `HealthFieldExtractor.category(in:)` | 关键词匹配；用户手选分类绝不被覆盖 |
 | F3.5 | 为 OCR 填入字段显示“来自 OCR”角标 | planned | yes | — | 字段来源已跟踪（`FieldOrigin.suggestedByOCR`）；角标 UI 见 T-022（D-014） |
@@ -63,10 +63,10 @@
 | ID | 功能 | 状态 | v1 | 代码位置 | 说明 |
 |---|---|---|---|---|---|
 | F6.1 | 纯本地存储，关闭 CloudKit | shipped | yes | `GenkiStore.swift` `cloudKitDatabase: .none` | D-001 |
-| F6.2 | 锁屏期间数据不可读 | planned | yes | — | `NSFileProtectionComplete` 权限（D-012、T-021） |
+| F6.2 | 锁屏期间数据不可读 | partial | yes | `Genki/Genki.entitlements`, `GenkiStore.swift` | `NSFileProtectionComplete` 权限与启动升级既有库文件已落地（D-012、D-036、T-021），待真机实测验证 `.complete` |
 | F6.3 | 可选应用锁（面容 ID / 密码）与后台遮罩 | planned | yes | — | 默认关闭（D-013、T-024） |
-| F6.4 | 全量备份导出与幂等恢复 | planned | yes | — | 格式 D-022/D-032；默认加密 D-023；冲突与损坏救援 D-031（T-014） |
-| F6.5 | Schema 版本管理与迁移 | partial | yes | `GenkiStore.swift`, `HealthRecord.schemaVersion` | 异常恢复页已上线（T-041）；`VersionedSchema` 与迁移计划待做（T-007） |
+| F6.4 | 全量备份导出与幂等恢复 | planned | yes | — | 格式 D-022/D-032/D-036；默认加密 D-023；冲突与损坏救援 D-031（T-014） |
+| F6.5 | Schema 版本管理与迁移 | shipped | yes | `GenkiSchema.swift`, `GenkiStore.swift` | `GenkiSchemaV1`（1.0.0）+ `GenkiSchemaMigrationPlan` 含磁盘旧库升级测试（T-007）及异常恢复页（T-041） |
 | F6.6 | 日志不泄露任何健康内容 | shipped | yes | `scripts/check_guardrails.py` | 已通过 CI 静态门禁强制校验（红线 #5、D-034） |
 
 ## F7 集成与传输

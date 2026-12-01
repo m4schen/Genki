@@ -171,8 +171,10 @@ The document scanner needs a real device camera. Photo import and manual entry w
 | File | Owns |
 |---|---|
 | `Genki/GenkiApp.swift` | App entry: opens the store, or shows `StoreUnavailableView` |
-| `Genki/GenkiStore.swift` | The one place the schema and `cloudKitDatabase: .none` live; `StoreUnavailableView` |
-| `Genki/HealthRecord.swift` | SwiftData models `HealthRecord`, `RecordAttachment`; `HealthRecordCategory`, `AttachmentKind`, `AttachmentSource`; dynamic attachment display names |
+| `Genki/GenkiStore.swift` | The one place the schema, `cloudKitDatabase: .none`, migration plan, and `.complete` file-protection upgrade live; `StoreUnavailableView` |
+| `Genki/GenkiSchema.swift` | `GenkiSchemaV1` (`VersionedSchema` 1.0.0), `HealthRecord`/`RecordAttachment` models and typealiases, `GenkiSchemaMigrationPlan` |
+| `Genki/Genki.entitlements` | `com.apple.developer.default-data-protection = NSFileProtectionComplete` (D-012) |
+| `Genki/HealthRecord.swift` | `HealthRecordCategory`, `AttachmentKind`, `AttachmentSource`; model extensions and dynamic attachment display names |
 | `Genki/HealthRecordTransfer.swift` | Versioned, store-independent transfer types: the future backup format |
 | `Genki/ContentView.swift` | Record list, search box, swipe-to-delete with confirmation |
 | `Genki/RecordTimeline.swift` | Search filter and month grouping (pure, tested); `searchableFields` |

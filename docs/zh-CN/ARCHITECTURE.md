@@ -2,7 +2,7 @@
 
 [English](../en/ARCHITECTURE.md) | 简体中文
 
-本文面向人类读者说明 Genki 的代码组织方式，包含四张 Mermaid 图：分层结构、领域模型、采集时序与字段来源状态机（GitHub 原生渲染）。代码设计变动时，必须在同一个 PR 中同步更新 `docs/en/ARCHITECTURE.md` 与 `docs/zh-CN/ARCHITECTURE.md`——过时的架构图比没有图更有害。
+本文面向人类读者说明 Genki 的代码组织方式，包含五张 Mermaid 图：分层结构、领域模型、采集时序、字段来源状态机与 Schema 迁移（GitHub 原生渲染）。代码设计变动时，必须在同一个 PR 中同步更新 `docs/en/ARCHITECTURE.md` 与 `docs/zh-CN/ARCHITECTURE.md`——过时的架构图比没有图更有害。
 
 ## 1. 三层架构：Boundary / Control / Entity
 
@@ -118,7 +118,7 @@ classDiagram
 
 - **`*--` 表示组合关系**：删除一条记录会级联删除其全部附件（`@Relationship(deleteRule: .cascade)`）。
 - **枚举以原始字符串持久化**（D-002）。
-- **图中仅列核心字段**：完整定义见 `Genki/HealthRecord.swift`，术语对照见 [../GLOSSARY.md](../GLOSSARY.md)。
+- **图中仅列核心字段**：完整定义见 `Genki/GenkiSchema.swift`，术语对照见 [../GLOSSARY.md](../GLOSSARY.md)。
 
 ## 3. 采集流程（UC1）
 
@@ -176,12 +176,24 @@ mutating func suggest(_ suggestion: Value?)  // 仅当 origin == .defaultValue �
 
 表单绑定全部经由 `setByUser`，OCR 全部经由 `suggest`。`RecordDraftTests` 覆盖每条状态转移；人工变异测试（移除 origin 检查）会让其中 4 个测试直接失败。
 
+## 5. Schema 版本管理与迁移（T-007）
+
+既有数据库保存着真实患者记录（红线 #3、D-007）。`GenkiStore` 始终通过 `GenkiSchemaMigrationPlan` 从 `GenkiSchemaV1`（`1.0.0`）打开 SwiftData 存储，其持久化列定义与早期未版本化存储逐字段一致（D-036）。未来调整模型时，只追加 `GenkiSchemaV2` 与对应 `MigrationStage`，永不改动 `GenkiSchemaV1`。
+
+```mermaid
+flowchart LR
+  Launch[应用启动] --> Protect["将数据库文件升级为<br/>.complete 保护级别 (T-021)"]
+  Protect --> Open["GenkiStore.makeContainer<br/>(GenkiSchemaV1 + MigrationPlan)"]
+  Open -->|成功| App[ContentView]
+  Open -->|失败| Recover["StoreUnavailableView<br/>(不触碰磁盘数据)"]
+  V1["GenkiSchemaV1 (1.0.0)<br/>HealthRecord, RecordAttachment"] -.->|未来 MigrationStage| V2["GenkiSchemaV2 (未来版本)"]
+```
+
 ## 何时新增架构图
 
 仅当某项设计风险较高或难以回退时，在动手写代码前先补图：
 
 - 备份格式与恢复流程（T-014）
-- Schema 迁移流程（T-007）
 - 应用锁状态机（T-024）
 
 其余细节交由代码、测试与 [../../AGENTS.md](../../AGENTS.md) 承载。
