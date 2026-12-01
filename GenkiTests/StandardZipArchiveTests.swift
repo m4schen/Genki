@@ -128,6 +128,15 @@ struct StandardZipArchiveTests {
         #expect(decoded["assets/img.jpg"] == Data([0xFF, 0xD8]))
     }
 
+    @Test("Corrupt DEFLATE stream bytes fail with decompressionFailed")
+    func rejectsCorruptDeflateStream() {
+        // RFC 1951 block type 3 (reserved/invalid) forces COMPRESSION_STATUS_ERROR immediately.
+        let invalidDeflate = Data([0x06, 0xFF, 0xFF, 0xFF])
+        #expect(throws: ZipArchiveError.decompressionFailed) {
+            _ = try ZipDeflate.decompress(invalidDeflate, maxOutputSize: 1024)
+        }
+    }
+
     @Test("Non-ZIP garbage bytes fail with invalidArchive")
     func rejectsNonZipBytes() {
         #expect(throws: ZipArchiveError.invalidArchive) {

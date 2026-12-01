@@ -9,24 +9,25 @@ nonisolated enum ZipDeflate {
         try process(
             input,
             operation: COMPRESSION_STREAM_ENCODE,
-            maxOutputSize: max(input.count + input.count / 100 + 1024, 4096)
+            maxOutputSize: max(input.count + input.count / 100 + 1024, 4096),
+            failureError: .compressionFailed
         )
     }
 
     static func decompress(_ input: Data, maxOutputSize: Int) throws -> Data {
-        try process(input, operation: COMPRESSION_STREAM_DECODE, maxOutputSize: maxOutputSize)
-    }
-
-    private static func streamError(for operation: compression_stream_operation) -> ZipArchiveError {
-        operation == COMPRESSION_STREAM_ENCODE
-            ? .compressionFailed
-            : .decompressionFailed
+        try process(
+            input,
+            operation: COMPRESSION_STREAM_DECODE,
+            maxOutputSize: maxOutputSize,
+            failureError: .decompressionFailed
+        )
     }
 
     private static func process(
         _ input: Data,
         operation: compression_stream_operation,
-        maxOutputSize: Int
+        maxOutputSize: Int,
+        failureError: ZipArchiveError
     ) throws -> Data {
         let dummy = UnsafeMutablePointer<UInt8>.allocate(capacity: 1)
         defer { dummy.deallocate() }
@@ -39,21 +40,21 @@ nonisolated enum ZipDeflate {
         )
         let initStatus = compression_stream_init(&stream, operation, COMPRESSION_ZLIB)
         guard initStatus == COMPRESSION_STATUS_OK else {
-            throw streamError(for: operation)
+            throw failureError
         }
         defer { compression_stream_destroy(&stream) }
 
         return try input.withUnsafeBytes { rawBuffer -> Data in
             stream.src_ptr = rawBuffer.bindMemory(to: UInt8.self).baseAddress ?? UnsafePointer(dummy)
             stream.src_size = input.count
-            return try drainStream(&stream, operation: operation, maxOutputSize: maxOutputSize)
+            return try drainStream(&stream, maxOutputSize: maxOutputSize, failureError: failureError)
         }
     }
 
     private static func drainStream(
         _ stream: inout compression_stream,
-        operation: compression_stream_operation,
-        maxOutputSize: Int
+        maxOutputSize: Int,
+        failureError: ZipArchiveError
     ) throws -> Data {
         let chunkSize = 64 * 1024
         let dstBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: chunkSize)
@@ -77,7 +78,7 @@ nonisolated enum ZipDeflate {
                 return output
             }
             if status != COMPRESSION_STATUS_OK {
-                throw streamError(for: operation)
+                throw failureError
             }
         }
     }
